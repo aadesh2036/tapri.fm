@@ -146,14 +146,19 @@ fi
 
 read -r -d '' SSM_DEPLOY_CMD <<EOF || true
 set -euo pipefail
-export PATH="\$PATH:/usr/local/bin"
+export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:\$PATH"
 for i in \$(seq 1 48); do
-  if [ -f /opt/tapri-fm/.bootstrap-done ] && command -v pm2 >/dev/null 2>&1 && [ -x /usr/local/bin/caddy ]; then
+  if [ -f /opt/tapri-fm/.bootstrap-done ] && [ -x /usr/local/bin/caddy ]; then
     break
   fi
   sleep 5
 done
 [ -f /opt/tapri-fm/.bootstrap-done ] || { echo "Bootstrap did not complete in time"; tail -n 60 /var/log/tapri-bootstrap.log || true; exit 1; }
+
+if [ -x /usr/bin/node-20 ]; then
+  alternatives --set node /usr/bin/node-20 || ln -sf /usr/bin/node-20 /etc/alternatives/node
+fi
+command -v pm2 >/dev/null 2>&1 || npm install -g pm2
 
 aws s3 cp "s3://${ARTIFACTS_BUCKET}/${ARTIFACT_KEY}" /tmp/tapri-bundle.tar.gz --region "${AWS_REGION}"
 rm -rf /opt/tapri-fm/backend /opt/tapri-fm/shared /opt/tapri-fm/deploy /opt/tapri-fm/frontend /opt/tapri-fm/qa /opt/tapri-fm/audio
@@ -169,11 +174,7 @@ fi
 chown -R ec2-user:ec2-user /opt/tapri-fm
 chmod 600 /opt/tapri-fm/.env
 
-if [ -x /usr/bin/node-20 ]; then
-  alternatives --set node /usr/bin/node-20 || ln -sf /usr/bin/node-20 /etc/alternatives/node
-fi
-
-su - ec2-user -c "cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 delete tapri-backend >/dev/null 2>&1 || true) && pm2 start ./deploy/ecosystem.config.cjs --env production && pm2 save"
+su - ec2-user -c "export PATH=/usr/local/bin:/usr/bin:/bin:\$PATH && cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 kill >/dev/null 2>&1 || true) && pm2 start ./deploy/ecosystem.config.cjs --env production && pm2 save"
 
 cat > /etc/caddy/Caddyfile <<'CADDY_EOF'
 ${API_DOMAIN} {
