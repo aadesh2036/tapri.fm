@@ -172,6 +172,8 @@ else
 fi
 
 chown -R ec2-user:ec2-user /opt/tapri-fm
+chmod 755 /opt/tapri-fm
+chmod -R a+rX /opt/tapri-fm/audio
 chmod 600 /opt/tapri-fm/.env
 
 su - ec2-user -c "export PATH=/usr/local/bin:/usr/bin:/bin:\$PATH && cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 kill >/dev/null 2>&1 || true) && pm2 start ./deploy/ecosystem.config.cjs --env production && pm2 save"
