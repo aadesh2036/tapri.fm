@@ -85,7 +85,7 @@ export const RadioPlayer: React.FC<RadioPlayerProps> = ({
           type="button"
           onClick={onTogglePlay}
           aria-label={isPlaying ? 'Pause 108.3 FM' : 'Play 108.3 FM'}
-          className="shrink-0 inline-flex items-center justify-center w-8 h-8 bg-primary text-on-primary hover:bg-primary-highlight transition-colors active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+          className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl bg-primary text-on-primary hover:bg-primary-highlight transition-colors active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
         >
           {isPlaying ? (
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -125,7 +125,7 @@ export const RadioPlayer: React.FC<RadioPlayerProps> = ({
           {audioState === 'FALLBACK_SYNTH' && (
             <span
               title="Web Audio lo-fi synthesizer active"
-              className="font-body text-[9px] font-semibold uppercase tracking-wider px-1 border border-primary/60 bg-primary/15 text-primary whitespace-nowrap"
+              className="font-body text-[9px] font-semibold uppercase tracking-wider rounded-md px-1.5 border border-primary/60 bg-primary/15 text-primary whitespace-nowrap"
             >
               SYNTH
             </span>
@@ -157,7 +157,7 @@ export const RadioPlayer: React.FC<RadioPlayerProps> = ({
             aria-expanded={playlistOpen}
             aria-label={`Open station playlist (${currentTrackIndex + 1} of ${tracks.length})`}
             onClick={() => setPlaylistOpen((prev) => !prev)}
-            className="font-body text-[10px] text-muted-gold hover:text-primary border border-outline/40 hover:border-outline-bright px-1 leading-tight tabular-nums whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+            className="font-body text-[10px] text-muted-gold hover:text-primary rounded-md border border-outline/40 hover:border-outline-bright px-1.5 leading-tight tabular-nums whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
           >
             {currentTrackIndex + 1}/{tracks.length} ▾
           </button>
@@ -178,7 +178,7 @@ export const RadioPlayer: React.FC<RadioPlayerProps> = ({
           <div
             role="menu"
             aria-label="108.3 FM Playlist"
-            className="absolute top-full left-0 mt-2 w-[min(280px,calc(100vw-24px))] max-h-[260px] overflow-y-auto modern-scroll bg-[#140D0A] border border-outline-bright/75 shadow-[0_14px_38px_rgba(0,0,0,0.92)] p-gutter-sm z-40"
+            className="absolute top-full left-0 mt-2 w-[min(280px,calc(100vw-24px))] max-h-[260px] overflow-y-auto modern-scroll rounded-xl bg-[#140D0A] border border-outline-bright/75 shadow-[0_14px_38px_rgba(0,0,0,0.92)] p-gutter-sm z-40"
           >
             <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-outline/30">
               <span className="font-modern text-[11px] font-semibold uppercase tracking-wider text-primary">

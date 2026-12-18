@@ -102,7 +102,7 @@ export const JoinSeatModal: React.FC<JoinSeatModalProps> = ({
       }}
       className="fixed inset-0 z-40 flex items-center justify-center bg-[#080d16]/78 backdrop-blur-[2px] p-3 sm:p-gutter-lg"
     >
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto modern-scroll bg-[#140D0A] border border-outline-bright/65 shadow-[0_16px_46px_rgba(0,0,0,0.9)] p-4 sm:p-gutter-lg">
+      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto modern-scroll rounded-xl bg-[#140D0A] border border-outline-bright/65 shadow-[0_16px_46px_rgba(0,0,0,0.9)] p-4 sm:p-gutter-lg">
         <div className="flex items-center justify-between border-b border-outline/30 pb-gutter-sm mb-gutter-md">
           <h2
             id="join-seat-title"
@@ -124,9 +124,9 @@ export const JoinSeatModal: React.FC<JoinSeatModalProps> = ({
           {/* Live Animated 16-bit Character Preview */}
           <div
             data-testid="character-live-preview"
-            className="shrink-0 w-full md:w-[190px] flex flex-row md:flex-col items-center justify-between md:justify-center gap-3 bg-[#0B1622] border border-outline/40 p-3"
+            className="shrink-0 w-full md:w-[190px] flex flex-row md:flex-col items-center justify-between md:justify-center gap-3 rounded-xl bg-[#0B1622] border border-outline/40 p-3"
           >
-            <div className="w-24 h-28 sm:w-28 sm:h-32 md:w-36 md:h-40 shrink-0 border border-outline/25 bg-[#08101A]">
+            <div className="w-24 h-28 sm:w-28 sm:h-32 md:w-36 md:h-40 shrink-0 rounded-lg overflow-hidden border border-outline/25 bg-[#08101A]">
               <PixelCharacterPreview
                 seatId={seatId}
                 nickname={nickname}
@@ -215,7 +215,7 @@ export const JoinSeatModal: React.FC<JoinSeatModalProps> = ({
                     type="button"
                     onClick={() => setSelectedPreset(preset.id)}
                     aria-pressed={isSelected}
-                    className={`flex flex-col items-start text-left px-gutter-sm py-2 border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
+                    className={`flex flex-col items-start text-left rounded-lg px-gutter-sm py-2 border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
                       isSelected
                         ? 'bg-surface-container border-outline-bright text-primary'
                         : 'bg-transparent border-outline/30 text-on-surface hover:border-outline/70'
@@ -253,7 +253,7 @@ export const JoinSeatModal: React.FC<JoinSeatModalProps> = ({
                     type="button"
                     onClick={() => setSelectedColor(colorOpt.hex)}
                     aria-pressed={isSelected}
-                    className={`flex items-center justify-center gap-1.5 px-2 py-1.5 border font-modern text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 border font-modern text-[11px] whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
                       isSelected
                         ? 'bg-surface-container border-outline-bright text-primary'
                         : 'bg-transparent border-outline/30 text-on-surface hover:border-outline/70'
@@ -275,13 +275,13 @@ export const JoinSeatModal: React.FC<JoinSeatModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="font-modern text-body-sm font-medium text-muted-gold hover:text-on-surface px-3 py-1.5 border border-transparent hover:border-outline/35 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+              className="rounded-lg font-modern text-body-sm font-medium text-muted-gold hover:text-on-surface px-3 py-1.5 border border-transparent hover:border-outline/35 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-primary hover:bg-primary-highlight text-on-primary font-modern text-body-sm font-semibold px-4 py-1.5 border border-primary-highlight/40 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+              className="rounded-lg bg-primary hover:bg-primary-highlight text-on-primary font-modern text-body-sm font-semibold px-4 py-1.5 border border-primary-highlight/40 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
             >
               Pull Up Stool
             </button>

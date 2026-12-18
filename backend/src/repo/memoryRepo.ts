@@ -73,7 +73,7 @@ export class MemoryTapriRepo implements ITapriRepo {
         ? createInitialSoloSeats(this.soloUser.userId, this.soloUser.nickname)
         : this.initialMode === 'private'
           ? createInitialPrivateSeats()
-          : createInitialSeats(nowMs);
+          : createInitialSeats();
     for (const seat of seedSeats) {
       this.seats.set(seat.id, this.toSeatItem(seat, nowMs));
     }
@@ -419,7 +419,7 @@ export class MemoryTapriRepo implements ITapriRepo {
       const seedSeats =
         this.initialMode === 'solo' && this.soloUser
           ? createInitialSoloSeats(this.soloUser.userId, this.soloUser.nickname)
-          : createInitialSeats(nowMs);
+          : createInitialSeats();
       for (const seat of seedSeats) {
         this.seats.set(seat.id, this.toSeatItem(seat, nowMs));
       }

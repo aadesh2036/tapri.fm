@@ -84,21 +84,6 @@ export async function handleJoinSeat(
     },
     serverTimeMs: Date.now(),
   });
-
-  const aiQuota = deps.guard.consumeAiTrigger(session.userId, room.mode, {
-    stallId: room.stallId,
-    lobbyUserCount: Math.max(1, result.seatedHumanCount || room.connections.size || 1),
-  });
-  if (aiQuota.allowed) {
-    room.bhaiya.onHumanJoinedSeat({
-      name: chosenName,
-      seatId: payload.seatId,
-      movedFromSeatId: result.movedFromSeatId,
-      seatedHumanCount: result.seatedHumanCount,
-    });
-  } else {
-    room.bhaiya.recordHumanActivity(result.seatedHumanCount);
-  }
 }
 
 export async function handleLeaveSeat(

@@ -112,7 +112,7 @@ export class DynamoTapriRepo implements ITapriRepo {
           ? createInitialSoloSeats(this.soloUser.userId, this.soloUser.nickname)
           : this.initialMode === 'private'
             ? createInitialPrivateSeats()
-            : createInitialSeats(nowMs);
+            : createInitialSeats();
       await Promise.all(
         initialSeats.map((seat) => this.putSeatIfAbsent(this.toSeatItem(seat, nowMs)))
       );

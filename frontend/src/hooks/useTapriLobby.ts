@@ -56,17 +56,16 @@ function createFallbackSeats(): Seat[] {
   return [
     {
       id: 1,
-      isOccupied: true,
-      isAmbient: true,
-      name: 'Kabir',
+      isOccupied: false,
+      isAmbient: false,
       presetId: 'beanie_hoodie',
       jacketColor: '#32495E',
       beanieColor: '#E89B3C',
-      chaiType: 'Adrak Chai',
     },
     {
       id: 2,
       isOccupied: false,
+      isAmbient: false,
       presetId: 'muffler_jacket',
       jacketColor: '#A94438',
       beanieColor: '#A94438',
@@ -74,6 +73,7 @@ function createFallbackSeats(): Seat[] {
     {
       id: 3,
       isOccupied: false,
+      isAmbient: false,
       presetId: 'shawl_beret',
       jacketColor: '#2F6F6D',
       beanieColor: '#1D3549',
@@ -81,6 +81,7 @@ function createFallbackSeats(): Seat[] {
     {
       id: 4,
       isOccupied: false,
+      isAmbient: false,
       presetId: 'glasses_cap',
       jacketColor: '#E89B3C',
       beanieColor: '#2F6F6D',
@@ -713,8 +714,8 @@ export function useTapriLobby(options: UseTapriLobbyOptions = {}) {
       const text = rawText.trim();
       if (!text) return;
 
-      if (!isSeatedOrSolo) {
-        promptSeatSelectionForAction({ type: 'send_message', text });
+      if (mode === 'PACKED') {
+        showToast('Tapri is packed tonight — try again in a minute.');
         return;
       }
 
@@ -727,17 +728,10 @@ export function useTapriLobby(options: UseTapriLobbyOptions = {}) {
         },
       });
       if (!sent) {
-        showToast('Reconnecting to Kadak Adda…');
+        showToast('Connecting to Kadak Adda…');
       }
     },
-    [
-      isSeatedOrSolo,
-      myClientId,
-      mySeat,
-      nickname,
-      promptSeatSelectionForAction,
-      showToast,
-    ]
+    [mode, myClientId, mySeat, nickname, showToast]
   );
 
   const orderChai = useCallback(

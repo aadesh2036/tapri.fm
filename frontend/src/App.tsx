@@ -99,7 +99,7 @@ export const App: React.FC = () => {
       data-tapri-mode={mode}
       data-stall-id={stallId}
       data-private={isPrivate ? 'true' : 'false'}
-      className="h-screen w-screen overflow-hidden relative flex flex-col md:block bg-[#0B1622]"
+      className="h-[100dvh] w-screen overflow-hidden relative flex flex-col md:block bg-[#0B1622]"
     >
       <TapriScene
         seats={seats}
@@ -205,7 +205,7 @@ export const App: React.FC = () => {
         <div
           role="alert"
           aria-live="polite"
-          className="fixed bottom-5 left-5 z-40 max-w-sm flex items-center justify-between gap-gutter-md bg-surface-inset/95 border border-primary/80 px-gutter-md py-gutter-sm text-spread-shadow shadow-[0_8px_24px_rgba(0,0,0,0.65)]"
+          className="fixed bottom-5 left-5 z-40 max-w-sm flex items-center justify-between gap-gutter-md rounded-xl bg-surface-inset/95 border border-primary/80 px-gutter-md py-gutter-sm text-spread-shadow shadow-[0_8px_24px_rgba(0,0,0,0.65)]"
         >
           <span className="font-modern text-[12px] font-medium text-on-surface">
             {toastError}

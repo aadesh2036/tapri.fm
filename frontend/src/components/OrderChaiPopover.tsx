@@ -41,7 +41,7 @@ export const OrderChaiPopover: React.FC<OrderChaiPopoverProps> = ({
     <div
       role="menu"
       aria-label="Kadak Adda Chai Menu"
-      className="absolute bottom-full left-0 mb-3 w-[min(276px,calc(100vw-24px))] bg-[#140D0A] border border-outline-bright/75 shadow-[0_14px_38px_rgba(0,0,0,0.92)] p-gutter-sm z-30"
+      className="absolute bottom-full left-0 mb-3 w-[min(276px,calc(100vw-24px))] rounded-xl bg-[#140D0A] border border-outline-bright/75 shadow-[0_14px_38px_rgba(0,0,0,0.92)] p-gutter-sm z-30"
     >
       <div className="flex items-center justify-between pb-gutter-xs mb-gutter-xs border-b border-outline/30">
         <span className="font-modern font-semibold text-body-sm text-primary uppercase tracking-wider">
@@ -71,7 +71,7 @@ export const OrderChaiPopover: React.FC<OrderChaiPopoverProps> = ({
               onSelect(item);
               onClose();
             }}
-            className="w-full text-left py-2 px-1.5 hover:bg-surface-container/70 transition-colors focus-visible:outline-none focus-visible:bg-surface-container/70 focus-visible:ring-1 focus-visible:ring-outline-bright"
+            className="w-full text-left py-2 px-2 rounded-lg hover:bg-surface-container/70 transition-colors focus-visible:outline-none focus-visible:bg-surface-container/70 focus-visible:ring-1 focus-visible:ring-outline-bright"
           >
             <div className="flex items-center justify-between">
               <span className="font-modern text-body-md font-medium text-on-surface">

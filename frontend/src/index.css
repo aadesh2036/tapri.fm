@@ -15,12 +15,6 @@
     color: #f4e4c1;
     font-family: 'Inter', sans-serif;
   }
-
-  *,
-  *::before,
-  *::after {
-    border-radius: 0px;
-  }
 }
 
 @layer components {
@@ -58,6 +52,7 @@
 
 .modern-scroll::-webkit-scrollbar-thumb {
   background: rgba(196, 164, 124, 0.35);
+  border-radius: 9999px;
 }
 
 .modern-scroll::-webkit-scrollbar-thumb:hover {
@@ -73,9 +68,9 @@
 .modern-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 3px;
+  height: 4px;
   background: rgba(196, 164, 124, 0.25);
-  border-radius: 0px;
+  border-radius: 9999px;
   outline: none;
   cursor: pointer;
 }
@@ -88,10 +83,10 @@
 .modern-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
+  width: 12px;
   height: 12px;
   background: #e89b3c;
-  border-radius: 0px;
+  border-radius: 9999px;
   cursor: pointer;
 }
 

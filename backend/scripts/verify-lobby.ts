@@ -333,58 +333,13 @@ async function runVerification(): Promise<void> {
     assert.equal(seat2UpdateA.payload.seatedHumanCount, 2);
     assert.equal(seat2UpdateB.payload.seatedHumanCount, 2);
 
-    // Wait for both seat-join Bhaiya greetings to reach both clients so they don't overlap Step 4.
-    await Promise.all([
-      clientA.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Aarav'),
-        { fromIndex: mark3A, label: 'ClientA sees Bhaiya welcome for Aarav' }
-      ),
-      clientB.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Aarav'),
-        { fromIndex: mark3B, label: 'ClientB sees Bhaiya welcome for Aarav' }
-      ),
-    ]);
-
-    const [welcomeMeeraA] = await Promise.all([
-      clientA.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Meera'),
-        { fromIndex: markSeat2A, label: 'ClientA sees Bhaiya welcome for Meera' }
-      ),
-      clientB.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Meera'),
-        { fromIndex: markSeat2B, label: 'ClientB sees Bhaiya welcome for Meera' }
-      ),
-    ]);
-    assert.ok(welcomeMeeraA.serverTimeMs > 0);
-    await Promise.all([
-      clientA.waitFor(
-        (e) => e.type === 'BHAIYA_TYPING' && e.payload.isTyping === false,
-        { fromIndex: clientA.mark() - 1, label: 'ClientA sees Bhaiya finished typing welcome' }
-      ),
-      clientB.waitFor(
-        (e) => e.type === 'BHAIYA_TYPING' && e.payload.isTyping === false,
-        { fromIndex: clientB.mark() - 1, label: 'ClientB sees Bhaiya finished typing welcome' }
-      ),
-    ]);
     console.log('      PASS: Seat 1 claimed, collision rejected (SEAT_TAKEN), Seat 2 claimed (seatedHumanCount=2)');
 
-    // 4) ClientA sends "Bhaiya ek adrak chai!" -> ClientB receives CHAT_MESSAGE AND both receive Bhaiya's AI reply
-    console.log('[4/7] Testing Bhaiya mention chat + AI reply broadcast...');
+    // 4) ClientA sends "@Bhaiya ek adrak chai!" -> ClientB receives CHAT_MESSAGE AND both receive Bhaiya's AI reply
+    console.log('[4/7] Testing @Bhaiya tag chat + AI reply broadcast...');
     const mark4A = clientA.mark();
     const mark4B = clientB.mark();
-    const mentionText = 'Bhaiya ek adrak chai!';
+    const mentionText = '@Bhaiya ek adrak chai!';
 
     clientA.send({
       action: 'send_message',
@@ -467,40 +422,25 @@ async function runVerification(): Promise<void> {
       ),
     ]);
 
-    // Wait for Bhaiya's chai order reply to finish on both clients before testing silence in Step 6.
-    await Promise.all([
-      clientA.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Masala Chai'),
-        { fromIndex: mark5A, label: 'ClientA sees Bhaiya reply to masala chai order' }
-      ),
-      clientB.waitFor(
-        (e) =>
-          e.type === 'CHAT_MESSAGE' &&
-          e.payload.message.senderType === 'bhaiya' &&
-          e.payload.message.text.includes('Masala Chai'),
-        { fromIndex: mark5B, label: 'ClientB sees Bhaiya reply to masala chai order' }
-      ),
-    ]);
-    await Promise.all([
-      clientA.waitFor(
-        (e) => e.type === 'BHAIYA_TYPING' && e.payload.isTyping === false,
-        { fromIndex: clientA.mark() - 1, label: 'ClientA sees Bhaiya finished typing chai order reply' }
-      ),
-      clientB.waitFor(
-        (e) => e.type === 'BHAIYA_TYPING' && e.payload.isTyping === false,
-        { fromIndex: clientB.mark() - 1, label: 'ClientB sees Bhaiya finished typing chai order reply' }
-      ),
-    ]);
     console.log('      PASS: Both clients received updated Masala Chai on Seat 2 and CLINK_EVENT');
 
-    // 6) ClientA sends normal message without mentioning Bhaiya -> ClientB receives it, wait 1.8s, assert Bhaiya stays silent
+    // Verify spam link moderation rejects external URLs cleanly
+    const markMod = clientA.mark();
+    clientA.send({
+      action: 'send_message',
+      payload: { clientId: clientAId, text: 'check out https://spam.example.com' },
+    });
+    const modErr = await clientA.waitFor(
+      (e): e is Extract<ServerEvent, { type: 'ERROR' }> => e.type === 'ERROR',
+      { fromIndex: markMod, label: 'Spam link blocked with CHAT_RESTRICTED' }
+    );
+    assert.equal(modErr.payload.code, 'CHAT_RESTRICTED');
+
+    // 6) ClientA sends normal message (even with word 'bhaiya' untagged) -> Bhaiya stays silent
     console.log('[6/7] Testing human-to-human chat without Bhaiya interruption (waiting 1.8s)...');
     const mark6A = clientA.mark();
     const mark6B = clientB.mark();
-    const humanChatText = 'Hey, debugging Lambda cold starts tonight?';
+    const humanChatText = 'Yaar bhaiya makes great chai while debugging Lambda cold starts!';
 
     clientA.send({
       action: 'send_message',
@@ -588,9 +528,9 @@ async function runVerification(): Promise<void> {
         { fromIndex: markRadioB, label: 'ClientB receives synced track 5' }
       ),
     ]);
-    assert.equal(radioA.payload.tracks.length, 8);
+    assert.equal(radioA.payload.tracks.length, 12);
     assert.equal(radioB.payload.trackId, 'track-6');
-    console.log('      PASS: Both clients synced to track #6 across 8-song playlist');
+    console.log('      PASS: Both clients synced to track #6 across 12-song playlist');
 
     // 7) ClientB disconnects -> ClientA receives SEAT_UPDATED freeing Seat 2 and decrementing onlineCount
     console.log('[7/7] Testing ClientB disconnect frees Seat 2 and decrements onlineCount...');

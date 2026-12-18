@@ -4,59 +4,87 @@
   "tracks": [
     {
       "id": "track-1",
-      "title": "2 AM Foggy Highway Lo-Fi",
-      "artist": "NH-48 Late Night Tapes",
-      "durationSec": 194,
-      "file": "tracks/2am-foggy-highway.mp3"
+      "title": "Lag Ja Gale (Midnight Guitar)",
+      "artist": "Retro Bollywood Instrumental",
+      "durationSec": 370,
+      "file": "https://archive.org/download/arrhins/LagJaGale.mp3"
     },
     {
       "id": "track-2",
-      "title": "Adrak Boil & Cassette Rain",
-      "artist": "Chaiwala Beats",
-      "durationSec": 218,
-      "file": "tracks/adrak-boil-cassette.mp3"
+      "title": "2 AM Full Moon Lo-Fi",
+      "artist": "Slxt Sync • Chill Beats",
+      "durationSec": 270,
+      "file": "https://archive.org/download/jamendo-612992/03-2274652-Slxt%20Sync-full%20moon.mp3"
     },
     {
       "id": "track-3",
-      "title": "Kulhad Static (108.3 FM)",
-      "artist": "Winter Hacks Collective",
-      "durationSec": 165,
-      "file": "tracks/kulhad-static.mp3"
+      "title": "Dekha Ek Khwab (Instrumental)",
+      "artist": "Retro Bollywood Strings",
+      "durationSec": 355,
+      "file": "https://archive.org/download/arrhins/DekhaEkKhwab.mp3"
     },
     {
       "id": "track-4",
-      "title": "Dilli Mist & Bun Maska",
-      "artist": "Midnight Kettle Club",
-      "durationSec": 242,
-      "file": "tracks/dilli-mist.mp3"
+      "title": "Mellow Haze (108.3 FM)",
+      "artist": "BFCmusic • Midnight Lo-Fi",
+      "durationSec": 222,
+      "file": "https://archive.org/download/jamendo-502334/01-1985549-BFCmusic-Mellow%20Haze.mp3"
     },
     {
       "id": "track-5",
-      "title": "Monsoon Tapri Vinyl",
-      "artist": "Marine Drive Echo",
-      "durationSec": 204,
-      "file": "tracks/monsoon-tapri-vinyl.mp3"
+      "title": "Kya Hua Tera Wada (Guitar)",
+      "artist": "Retro Bollywood Classic",
+      "durationSec": 269,
+      "file": "https://archive.org/download/arrhins/KyaHuaTeraWada.mp3"
     },
     {
       "id": "track-6",
-      "title": "GT Road Petrol Lamp",
-      "artist": "Dhaba Synth Collective",
-      "durationSec": 230,
-      "file": "tracks/gt-road-lamp.mp3"
+      "title": "Gaata Rahe Mera Dil",
+      "artist": "Retro Bollywood Evergreen",
+      "durationSec": 231,
+      "file": "https://archive.org/download/arrhins/GAATA_RAHE_MERA_DIL_.mp3"
     },
     {
       "id": "track-7",
-      "title": "Cardamom Midnight Brew",
-      "artist": "Old Delhi Tapes",
-      "durationSec": 178,
-      "file": "tracks/cardamom-midnight.mp3"
+      "title": "Winter Fog & Lo-Fi Chill",
+      "artist": "Brentin Davis • Chill Tape",
+      "durationSec": 186,
+      "file": "https://archive.org/download/jamendo-630727/01-2310953-Brentin%20Davis-Lofi%20And%20Nature.mp3"
     },
     {
       "id": "track-8",
-      "title": "First Train Before Dawn",
-      "artist": "Howrah Lo-Fi Express",
-      "durationSec": 256,
-      "file": "tracks/first-train-dawn.mp3"
+      "title": "Awaara Hoon (Vintage Accordion)",
+      "artist": "Old Delhi Cinema Tape",
+      "durationSec": 248,
+      "file": "https://archive.org/download/arrhins/AwaaraHoon.mp3"
+    },
+    {
+      "id": "track-9",
+      "title": "Shuttle (NH-48 Highway Lo-Fi)",
+      "artist": "Slxt Sync • Late Night",
+      "durationSec": 283,
+      "file": "https://archive.org/download/jamendo-612992/01-2274653-Slxt%20Sync-Shuttle.mp3"
+    },
+    {
+      "id": "track-10",
+      "title": "Aaja Sanam Madhur Chandni",
+      "artist": "Moonlit Bollywood Strings",
+      "durationSec": 278,
+      "file": "https://archive.org/download/arrhins/AAJA_SANAM_MADHUR_CHAND.mp3"
+    },
+    {
+      "id": "track-11",
+      "title": "Modern Love (2 AM Keys)",
+      "artist": "Brentin Davis • Lo-Fi Beats",
+      "durationSec": 208,
+      "file": "https://archive.org/download/jamendo-630741/01-2311046-Brentin%20Davis-Modern%20Love.mp3"
+    },
+    {
+      "id": "track-12",
+      "title": "Chura Liya Hai Tumne (Acoustic)",
+      "artist": "Retro Bollywood Guitar",
+      "durationSec": 351,
+      "file": "https://archive.org/download/arrhins/Chura_Liya_Hai_Tumne_Jo_Dil_Ko_Instrumental_Hawaiian_Guitar_Accordion%5BBestVideoConverter.net%5D.mp3"
     }
   ],
   "ambient": {

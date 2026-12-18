@@ -107,9 +107,9 @@ export function createAmbientKabirSeat(nowMs: number = Date.now()): Seat {
   };
 }
 
-export function createInitialSeats(nowMs: number = Date.now()): Seat[] {
+export function createInitialSeats(): Seat[] {
   return [
-    createAmbientKabirSeat(nowMs),
+    createEmptySeat(1),
     createEmptySeat(2),
     createEmptySeat(3),
     createEmptySeat(4),
@@ -200,45 +200,16 @@ export function createInitialSoloMessages(
 }
 
 export function createInitialAmbientMessages(nowMs: number = Date.now()): ChatMessage[] {
-  const t1 = nowMs - 14 * 60_000;
-  const t2 = nowMs - 10 * 60_000;
-  const t3 = nowMs - 6 * 60_000;
-  const t4 = nowMs - 2 * 60_000;
+  const t1 = nowMs - 30_000;
 
   return [
     {
       id: `seed-1-${t1}`,
       senderType: 'system',
       senderName: 'TAPRI.FM',
-      text: 'Kettle simmering at 108.3 FM. Pull up a wooden stool.',
+      text: 'Kettle simmering at 108.3 FM. Grab a stool to order chai or tag @bhaiya anytime.',
       timestamp: formatIstTimestamp(t1),
       createdAtMs: t1,
-    },
-    {
-      id: `seed-2-${t2}`,
-      senderType: 'bhaiya',
-      senderName: 'Bhaiya',
-      text: 'Aaj kohra kaafi ghana hai boss. Adrak koot raha hoon, garam chai piyoge?',
-      timestamp: formatIstTimestamp(t2),
-      createdAtMs: t2,
-    },
-    {
-      id: `seed-3-${t3}`,
-      senderType: 'user',
-      senderName: 'Kabir',
-      clientId: 'ambient-kabir',
-      seatId: 1,
-      text: 'Nothing beats late-night debugging with a hot kulhad and lo-fi static.',
-      timestamp: formatIstTimestamp(t3),
-      createdAtMs: t3,
-    },
-    {
-      id: `seed-4-${t4}`,
-      senderType: 'bhaiya',
-      senderName: 'Bhaiya',
-      text: 'Radio pe tape laga diya hai. Bolo toh bun maska bhi toast kar doon.',
-      timestamp: formatIstTimestamp(t4),
-      createdAtMs: t4,
     },
   ];
 }

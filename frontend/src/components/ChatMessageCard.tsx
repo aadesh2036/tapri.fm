@@ -12,7 +12,7 @@ export const ChatMessageCard: React.FC<ChatMessageCardProps> = ({
 }) => {
   if (message.senderType === 'system') {
     return (
-      <article className="w-full flex items-baseline gap-1.5 font-modern text-[11px] leading-snug text-muted-gold/85 italic">
+      <article className="w-full flex items-baseline gap-1.5 px-2 py-0.5 font-modern text-[11px] leading-snug text-muted-gold/85 italic">
         <span className="font-body text-[10px] text-muted-gold/70 tabular-nums shrink-0 not-italic">
           {message.timestamp}
         </span>
@@ -23,7 +23,7 @@ export const ChatMessageCard: React.FC<ChatMessageCardProps> = ({
 
   if (message.senderType === 'bhaiya') {
     return (
-      <article className="w-full flex flex-col gap-0.5 border-l-2 border-primary pl-2">
+      <article className="w-full flex flex-col gap-0.5 rounded-2xl rounded-tl-sm bg-primary/14 border border-primary/40 px-3 py-2">
         <header className="flex items-center gap-1.5">
           <span className="font-body font-medium text-[10px] text-muted-gold tabular-nums">
             {message.timestamp}
@@ -40,7 +40,13 @@ export const ChatMessageCard: React.FC<ChatMessageCardProps> = ({
   }
 
   return (
-    <article className="w-full flex flex-col gap-0.5">
+    <article
+      className={`w-full flex flex-col gap-0.5 rounded-2xl px-3 py-1.5 ${
+        isOwnMessage
+          ? 'rounded-br-sm bg-live/12 border border-live/30'
+          : 'rounded-bl-sm bg-[#141E2B]/80 border border-outline/25'
+      }`}
+    >
       <header className="flex items-center gap-1.5">
         <span className="font-body font-medium text-[10px] text-muted-gold tabular-nums">
           {message.timestamp}

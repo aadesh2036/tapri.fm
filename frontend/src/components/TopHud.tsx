@@ -196,7 +196,7 @@ export const TopHud: React.FC<TopHudProps> = ({
               type="button"
               data-testid="copy-invite-btn"
               onClick={() => void handleCopyClick()}
-              className="font-modern inline-flex items-center gap-1 px-2 py-0.5 border border-outline-bright/70 bg-primary/15 text-primary hover:bg-primary hover:text-on-primary text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+              className="font-modern inline-flex items-center gap-1 rounded-lg px-2.5 py-0.5 border border-outline-bright/70 bg-primary/15 text-primary hover:bg-primary hover:text-on-primary text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
             >
               <span>{copiedInvite ? 'Copied ✓' : 'Copy Invite'}</span>
             </button>
@@ -206,7 +206,7 @@ export const TopHud: React.FC<TopHudProps> = ({
             <button
               type="button"
               onClick={onRequestStallTransfer}
-              className={`font-modern inline-flex items-center gap-1.5 px-2 py-0.5 border text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
+              className={`font-modern inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 border text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright ${
                 openStallAvailable
                   ? 'border-primary bg-primary/20 text-primary hover:bg-primary hover:text-on-primary'
                   : 'border-outline/45 text-muted-gold hover:border-primary/70 hover:text-primary'
@@ -228,7 +228,7 @@ export const TopHud: React.FC<TopHudProps> = ({
               data-testid="switch-lobby-btn"
               onClick={onOpenLobbyHome}
               title="Switch lobby or host a personal invite link"
-              className="font-modern inline-flex items-center px-2 py-0.5 border border-outline/35 text-muted-gold hover:border-outline-bright hover:text-primary text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+              className="font-modern inline-flex items-center rounded-lg px-2.5 py-0.5 border border-outline/35 text-muted-gold hover:border-outline-bright hover:text-primary text-[11px] font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
             >
               {isPrivate ? 'Lobby' : 'Private'}
             </button>
@@ -273,7 +273,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           aria-labelledby="tapri-packed-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#080d16]/88 backdrop-blur-[2px] p-6 pointer-events-auto"
         >
-          <div className="w-full max-w-md border border-outline/50 bg-surface-inset/95 px-6 py-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.8)]">
+          <div className="w-full max-w-md rounded-xl border border-outline/50 bg-surface-inset/95 px-6 py-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.8)]">
             <div className="inline-flex items-center justify-center text-primary mb-3" aria-hidden="true">
               <svg
                 width="24"

@@ -198,8 +198,8 @@ export const LandingOverlay: React.FC<LandingOverlayProps> = ({
         </div>
       </div>
 
-      {/* Main Centered Unboxed Arrival Typography directly over Blurred Scene */}
-      <div className="relative z-10 w-full max-w-[740px] mx-auto my-auto flex flex-col gap-4 sm:gap-6 anim-hero-in py-gutter-xs text-spread-shadow-lg">
+      {/* Main Centered Hero Container with Subtle Bordered Outline & Slight Rounded Corners */}
+      <div className="relative z-10 w-full max-w-[740px] mx-auto my-auto flex flex-col gap-4 sm:gap-5 anim-hero-in border border-outline/40 rounded-xl bg-[#0D131D]/55 backdrop-blur-md px-5 py-5 sm:px-8 sm:py-7 shadow-[0_18px_48px_rgba(0,0,0,0.62)] text-spread-shadow-lg">
         {/* Animated Brand Mark + Unboxed Steaming Pixel Kulhad */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-gutter-md">
           <div className="shrink-0 flex items-center justify-center">

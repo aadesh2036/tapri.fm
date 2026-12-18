@@ -90,11 +90,18 @@ export function validateNickname(
   return { ok: true, nickname: trimmed };
 }
 
+const SPAM_LINK_RE = /(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/|bit\.ly\/)/i;
+const ABUSIVE_CONTENT_RE = /\b(?:fuck\s*you|motherfucker|bhenchod|madarchod|chutiya|randi|kill\s*yourself|kys|nigger|faggot|rape)\b/i;
+
 export function sanitizeChatText(
   raw: unknown
 ):
   | { ok: true; text: string }
-  | { ok: false; code: 'EMPTY_MESSAGE'; message: string } {
+  | {
+      ok: false;
+      code: 'EMPTY_MESSAGE' | 'CHAT_RESTRICTED' | 'GUIDELINE_VIOLATION';
+      message: string;
+    } {
   if (typeof raw !== 'string') {
     return {
       ok: false,
@@ -109,6 +116,22 @@ export function sanitizeChatText(
       ok: false,
       code: 'EMPTY_MESSAGE',
       message: 'Message cannot be empty.',
+    };
+  }
+
+  if (SPAM_LINK_RE.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'CHAT_RESTRICTED',
+      message: 'Links are not allowed in Kadak Adda chat — keep it cozy!',
+    };
+  }
+
+  if (ABUSIVE_CONTENT_RE.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'GUIDELINE_VIOLATION',
+      message: 'Keep Kadak Adda respectful — abusive language violates tapri guidelines.',
     };
   }
 

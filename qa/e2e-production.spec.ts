@@ -385,4 +385,35 @@ test.describe('Suite A — 5-Context Multiplayer Stall, Solo Overflow & Security
       await ctx.close().catch(() => undefined);
     }
   });
+
+  test('Mobile user can toggle Rules and chat directly without sitting first', async ({
+    browser,
+  }) => {
+    const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      const page = await mobileCtx.newPage();
+      await page.goto(stack.webBaseUrl);
+      await enterPublicAdda(page);
+
+      // All 4 seats start empty (no Kabir)
+      await expect(
+        page.locator('svg#tapri-world-svg g[data-seat-occupied="false"]')
+      ).toHaveCount(4);
+
+      // Rules / Guidelines banner toggles cleanly
+      await page.getByTestId('chat-guidelines-btn').click();
+      await expect(page.getByTestId('chat-guidelines-banner')).toBeVisible();
+      await page.getByTestId('chat-guidelines-btn').click();
+      await expect(page.getByTestId('chat-guidelines-banner')).toBeHidden();
+
+      // Mobile patron sends chat directly without modal blocking
+      const input = page.getByLabel('Message input');
+      await expect(input).toBeVisible();
+      await input.fill('Mobile chat works cleanly!');
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(page.getByText('Mobile chat works cleanly!')).toBeVisible();
+    } finally {
+      await mobileCtx.close().catch(() => undefined);
+    }
+  });
 });

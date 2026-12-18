@@ -32,6 +32,7 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
 }) => {
   const [draft, setDraft] = useState<string>('');
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [showGuidelines, setShowGuidelines] = useState<boolean>(false);
   const [hasUnreadBelow, setHasUnreadBelow] = useState<boolean>(false);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -144,13 +145,24 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
   return (
     <aside
       aria-label={isSoloCounter ? 'Solo Counter Chat' : 'Tapri Chat'}
-      className="relative mt-auto shrink-0 w-full h-[36vh] min-h-[210px] max-h-[330px] px-3 pb-3 pt-2 bg-[#080D16]/92 border-t border-outline/30 md:mt-0 md:border-t-0 md:bg-transparent md:h-auto md:min-h-0 md:max-h-none md:absolute md:top-14 md:bottom-5 md:left-auto md:right-5 md:w-[296px] md:px-0 md:pb-0 md:pt-0 z-20 flex flex-col justify-end gap-gutter-sm pointer-events-auto"
+      className="relative mt-auto shrink-0 w-full h-[38dvh] min-h-[195px] max-h-[340px] rounded-t-2xl md:rounded-none px-3.5 pb-3 pt-2.5 bg-[#080D16]/94 border-t border-outline/35 md:mt-0 md:border-t-0 md:bg-transparent md:h-auto md:min-h-0 md:max-h-none md:absolute md:top-14 md:bottom-5 md:left-auto md:right-5 md:w-[304px] md:px-0 md:pb-0 md:pt-0 z-20 flex flex-col justify-end gap-gutter-sm pointer-events-auto"
     >
-      {/* Unboxed Compact Header */}
+      {/* Compact Header + Guidelines Toggle */}
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <h2 className="font-modern font-semibold text-[11px] text-on-surface tracking-wider uppercase whitespace-nowrap">
-          {isSoloCounter ? 'SOLO COUNTER' : 'Tapri Chat'}
-        </h2>
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="font-modern font-semibold text-[11px] text-on-surface tracking-wider uppercase whitespace-nowrap">
+            {isSoloCounter ? 'SOLO COUNTER' : 'Tapri Chat'}
+          </h2>
+          <button
+            type="button"
+            data-testid="chat-guidelines-btn"
+            aria-expanded={showGuidelines}
+            onClick={() => setShowGuidelines((prev) => !prev)}
+            className="font-modern text-[10px] text-muted-gold/85 hover:text-primary border border-outline/35 rounded-full px-2 py-0.5 leading-none transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+          >
+            {showGuidelines ? 'Hide Rules' : 'Rules'}
+          </button>
+        </div>
         <span
           className={`font-modern font-medium text-[11px] whitespace-nowrap tabular-nums ${
             isSoloCounter ? 'text-primary' : 'text-muted-gold'
@@ -159,6 +171,17 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
           {isSoloCounter ? 'Private with Bhaiya' : `${onlineCount} online`}
         </span>
       </div>
+
+      {showGuidelines && (
+        <div
+          data-testid="chat-guidelines-banner"
+          className="shrink-0 rounded-xl bg-[#101824]/90 border border-outline/35 px-3 py-2 font-modern text-[11px] leading-snug text-muted-gold"
+        >
+          <span className="text-primary font-semibold">Tapri Etiquette:</span>{' '}
+          Be warm &amp; respectful • No spam links or abuse • Tag{' '}
+          <span className="text-on-surface font-medium">@bhaiya</span> to talk to AI Bhaiya.
+        </div>
+      )}
 
       {/* Scrollable Feed with Smart Scroll Lock (48px threshold) */}
       <div className="relative flex-1 min-h-0 flex flex-col">
@@ -189,7 +212,7 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
           <button
             type="button"
             onClick={() => scrollFeedToBottom(true)}
-            className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 bg-surface-inset/95 border border-primary text-primary hover:bg-primary hover:text-on-primary px-2.5 py-1 font-modern text-[11px] font-medium shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+            className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1 rounded-full bg-surface-inset/95 border border-primary text-primary hover:bg-primary hover:text-on-primary px-3 py-1 font-modern text-[11px] font-medium shadow-[0_4px_14px_rgba(0,0,0,0.65)] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
           >
             <span aria-hidden="true">↓</span>
             <span>New messages</span>
@@ -197,33 +220,36 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
         )}
       </div>
 
-      {/* Modern Underline Input + Compact Action Triggers */}
+      {/* Bubble Chat Input + Compact Action Triggers */}
       <div className="shrink-0 flex flex-col gap-2">
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-gutter-sm border-b border-outline/60 focus-within:border-outline-bright pb-1"
+          className="flex items-center gap-1.5 rounded-2xl bg-[#101824]/85 border border-outline/45 focus-within:border-outline-bright px-3 py-1.5 transition-colors"
         >
           <input
             ref={inputRef}
             type="text"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Type a message or @bhaiya..."
+            onFocus={(e) => {
+              e.currentTarget.scrollIntoView({ block: 'nearest' });
+            }}
+            placeholder="Chat or tag @bhaiya..."
             maxLength={240}
             aria-label="Message input"
-            className="flex-1 min-w-0 bg-transparent text-on-surface placeholder:text-muted-gold/70 border-0 p-0 font-modern text-[12px] focus:ring-0 focus:outline-none"
+            className="flex-1 min-w-0 bg-transparent text-on-surface placeholder:text-muted-gold/70 border-0 p-0 font-modern text-[16px] md:text-[12.5px] leading-snug focus:ring-0 focus:outline-none"
           />
           <button
             type="button"
             onClick={insertBhaiyaMention}
-            title="Ask Bhaiya directly"
-            className="shrink-0 font-body text-[10px] text-muted-gold/80 hover:text-primary px-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+            title="Tag @bhaiya to ask AI Bhaiya"
+            className="shrink-0 rounded-lg font-body text-[10.5px] text-muted-gold/85 hover:text-primary hover:bg-primary/10 px-1.5 py-0.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
           >
             @bhaiya
           </button>
           <button
             type="submit"
-            className="shrink-0 font-modern font-medium text-[11px] text-primary hover:text-primary-highlight px-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
+            className="shrink-0 rounded-xl bg-primary hover:bg-primary-highlight text-on-primary font-modern font-semibold text-[11px] px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-outline-bright"
           >
             Send
           </button>

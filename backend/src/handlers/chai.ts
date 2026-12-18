@@ -57,18 +57,4 @@ export async function handleOrderChai(
     },
     serverTimeMs: nowMs,
   });
-
-  const aiQuota = deps.guard.consumeAiTrigger(session.userId, room.mode, {
-    stallId: room.stallId,
-    lobbyUserCount: Math.max(1, seatedHumanCount || room.connections.size || 1),
-  });
-  if (aiQuota.allowed) {
-    room.bhaiya.onChaiOrdered({
-      customerName: seat.name || session.nickname,
-      item,
-      seatedHumanCount,
-    });
-  } else {
-    room.bhaiya.recordHumanActivity(seatedHumanCount);
-  }
 }
