@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end AWS CloudFormation + EC2 SSM + S3 + AWS Amplify Hosting deployer for TAPRI.FM.
+# End-to-end AWS CloudFormation + EC2 SSM (Caddy HTTPS/WSS) + S3 + AWS Amplify Hosting deployer for TAPRI.FM.
 # Safe to re-run idempotently. Never stores secrets inside git.
 set -euo pipefail
 
@@ -91,7 +91,7 @@ DYNAMO_TABLE="$(get_output DynamoTableName)"
 MEDIA_BUCKET="$(get_output MediaBucketName)"
 ARTIFACTS_BUCKET="$(get_output ArtifactsBucketName)"
 EC2_ID="$(get_output Ec2InstanceId)"
-CF_DOMAIN="$(get_output CloudFrontDomain)"
+API_DOMAIN="$(get_output ApiDomain)"
 API_URL="$(get_output ApiUrl)"
 WS_URL="$(get_output WebSocketUrl)"
 MEDIA_URL="$(get_output MediaBaseUrl)"
@@ -108,7 +108,7 @@ STAGE_DIR="$(mktemp -d)"
 ARCHIVE_PATH="${STATE_DIR}/tapri-backend-bundle.tar.gz"
 trap 'rm -rf "${STAGE_DIR}"' EXIT
 
-mkdir -p "${STAGE_DIR}/backend" "${STAGE_DIR}/shared" "${STAGE_DIR}/frontend" "${STAGE_DIR}/qa" "${STAGE_DIR}/deploy"
+mkdir -p "${STAGE_DIR}/backend" "${STAGE_DIR}/shared" "${STAGE_DIR}/frontend" "${STAGE_DIR}/qa" "${STAGE_DIR}/deploy" "${STAGE_DIR}/audio"
 cp -a "${REPO_ROOT}/package.json" "${STAGE_DIR}/"
 cp -a "${REPO_ROOT}/package-lock.json" "${STAGE_DIR}/"
 cp -a "${REPO_ROOT}/shared/package.json" "${STAGE_DIR}/shared/"
@@ -117,6 +117,7 @@ cp -a "${REPO_ROOT}/backend/dist" "${STAGE_DIR}/backend/"
 cp -a "${REPO_ROOT}/frontend/package.json" "${STAGE_DIR}/frontend/"
 cp -a "${REPO_ROOT}/qa/package.json" "${STAGE_DIR}/qa/"
 cp -a "${REPO_ROOT}/deploy/ecosystem.config.cjs" "${STAGE_DIR}/deploy/"
+cp -a "${REPO_ROOT}/frontend/public/audio/." "${STAGE_DIR}/audio/"
 
 tar -C "${STAGE_DIR}" -czf "${ARCHIVE_PATH}" .
 ARTIFACT_KEY="releases/tapri-backend-$(date -u +%Y%m%d%H%M%S).tar.gz"
@@ -145,8 +146,8 @@ fi
 
 read -r -d '' SSM_DEPLOY_CMD <<EOF || true
 set -euo pipefail
-for i in \$(seq 1 36); do
-  if [ -f /opt/tapri-fm/.bootstrap-done ] && command -v pm2 >/dev/null 2>&1; then
+for i in \$(seq 1 48); do
+  if [ -f /opt/tapri-fm/.bootstrap-done ] && command -v pm2 >/dev/null 2>&1 && command -v caddy >/dev/null 2>&1; then
     break
   fi
   sleep 5
@@ -154,7 +155,7 @@ done
 [ -f /opt/tapri-fm/.bootstrap-done ] || { echo "Bootstrap did not complete in time"; tail -n 60 /var/log/tapri-bootstrap.log || true; exit 1; }
 
 aws s3 cp "s3://${ARTIFACTS_BUCKET}/${ARTIFACT_KEY}" /tmp/tapri-bundle.tar.gz --region "${AWS_REGION}"
-rm -rf /opt/tapri-fm/backend /opt/tapri-fm/shared /opt/tapri-fm/deploy /opt/tapri-fm/frontend /opt/tapri-fm/qa
+rm -rf /opt/tapri-fm/backend /opt/tapri-fm/shared /opt/tapri-fm/deploy /opt/tapri-fm/frontend /opt/tapri-fm/qa /opt/tapri-fm/audio
 tar -xzf /tmp/tapri-bundle.tar.gz -C /opt/tapri-fm
 rm -f /tmp/tapri-bundle.tar.gz
 
@@ -168,6 +169,46 @@ chown -R ec2-user:ec2-user /opt/tapri-fm
 chmod 600 /opt/tapri-fm/.env
 
 su - ec2-user -c "cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 describe tapri-backend >/dev/null 2>&1 && pm2 reload ./deploy/ecosystem.config.cjs --env production --update-env || pm2 start ./deploy/ecosystem.config.cjs --env production) && pm2 save"
+
+cat > /etc/caddy/Caddyfile <<'CADDY_EOF'
+${API_DOMAIN} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle_path /audio/* {
+		root * /opt/tapri-fm/audio
+		header Access-Control-Allow-Origin "*"
+		header Cache-Control "public, max-age=3600"
+		file_server
+	}
+
+	handle /health {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Tapri-Origin-Secret ${ORIGIN_VERIFY_SECRET}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Tapri-Origin-Secret ${ORIGIN_VERIFY_SECRET}
+		}
+	}
+}
+CADDY_EOF
+chown caddy:caddy /etc/caddy/Caddyfile
+systemctl reload caddy || systemctl restart caddy
 
 for i in \$(seq 1 15); do
   if curl -fsS http://127.0.0.1:3001/health >/dev/null; then
@@ -249,7 +290,7 @@ echo "=================================================="
 echo "TAPRI.FM LIVE DEPLOYMENT COMPLETE"
 echo "=================================================="
 echo "Frontend (Amplify): ${AMPLIFY_URL}"
-echo "API (CloudFront):   ${API_URL}"
+echo "API (HTTPS):        ${API_URL}"
 echo "WebSocket (WSS):    ${WS_URL}"
 echo "Media CDN:          ${MEDIA_URL}"
 echo "DynamoDB Table:     ${DYNAMO_TABLE}"
