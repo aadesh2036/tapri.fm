@@ -1,0 +1,26 @@
+{
+  "name": "tapri-fm",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend",
+    "qa"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c yellow,cyan \"npm --workspace backend run dev\" \"npm --workspace frontend run dev\"",
+    "dev:backend": "npm --workspace backend run dev",
+    "dev:frontend": "npm --workspace frontend run dev",
+    "typecheck": "npm --workspace backend run typecheck && npm --workspace frontend run typecheck",
+    "build": "npm --workspace backend run build && npm --workspace frontend run build",
+    "test:e2e": "npm --workspace backend run verify:lobby",
+    "test:hardening": "npm --workspace backend run verify:hardening",
+    "qa:e2e": "npm --workspace qa run test:e2e",
+    "qa:visual": "npm --workspace qa run test:visual",
+    "qa:all": "npm --workspace qa run test:all"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

@@ -1,0 +1,29 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws-deploy-state/
+
+# Logs & Runtime Artifacts
+logs/
+*.log
+npm-debug.log*
+
+# QA / Playwright Artifacts
+qa/test-results/
+qa/playwright-report/
+qa/screenshots/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
