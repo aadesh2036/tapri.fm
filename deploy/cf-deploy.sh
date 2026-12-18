@@ -146,8 +146,9 @@ fi
 
 read -r -d '' SSM_DEPLOY_CMD <<EOF || true
 set -euo pipefail
+export PATH="\$PATH:/usr/local/bin"
 for i in \$(seq 1 48); do
-  if [ -f /opt/tapri-fm/.bootstrap-done ] && command -v pm2 >/dev/null 2>&1 && command -v caddy >/dev/null 2>&1; then
+  if [ -f /opt/tapri-fm/.bootstrap-done ] && command -v pm2 >/dev/null 2>&1 && [ -x /usr/local/bin/caddy ]; then
     break
   fi
   sleep 5
