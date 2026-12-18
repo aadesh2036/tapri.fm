@@ -1,0 +1,66 @@
+{
+  "stationName": "TAPRI.FM — Kadak Adda",
+  "frequency": "108.3 FM",
+  "tracks": [
+    {
+      "id": "track-1",
+      "title": "2 AM Foggy Highway Lo-Fi",
+      "artist": "NH-48 Late Night Tapes",
+      "durationSec": 194,
+      "file": "tracks/2am-foggy-highway.mp3"
+    },
+    {
+      "id": "track-2",
+      "title": "Adrak Boil & Cassette Rain",
+      "artist": "Chaiwala Beats",
+      "durationSec": 218,
+      "file": "tracks/adrak-boil-cassette.mp3"
+    },
+    {
+      "id": "track-3",
+      "title": "Kulhad Static (108.3 FM)",
+      "artist": "Winter Hacks Collective",
+      "durationSec": 165,
+      "file": "tracks/kulhad-static.mp3"
+    },
+    {
+      "id": "track-4",
+      "title": "Dilli Mist & Bun Maska",
+      "artist": "Midnight Kettle Club",
+      "durationSec": 242,
+      "file": "tracks/dilli-mist.mp3"
+    },
+    {
+      "id": "track-5",
+      "title": "Monsoon Tapri Vinyl",
+      "artist": "Marine Drive Echo",
+      "durationSec": 204,
+      "file": "tracks/monsoon-tapri-vinyl.mp3"
+    },
+    {
+      "id": "track-6",
+      "title": "GT Road Petrol Lamp",
+      "artist": "Dhaba Synth Collective",
+      "durationSec": 230,
+      "file": "tracks/gt-road-lamp.mp3"
+    },
+    {
+      "id": "track-7",
+      "title": "Cardamom Midnight Brew",
+      "artist": "Old Delhi Tapes",
+      "durationSec": 178,
+      "file": "tracks/cardamom-midnight.mp3"
+    },
+    {
+      "id": "track-8",
+      "title": "First Train Before Dawn",
+      "artist": "Howrah Lo-Fi Express",
+      "durationSec": 256,
+      "file": "tracks/first-train-dawn.mp3"
+    }
+  ],
+  "ambient": {
+    "kettle": "ambient/kettle.mp3",
+    "wind": "ambient/wind.mp3"
+  }
+}

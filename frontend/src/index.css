@@ -1,0 +1,1024 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #0b1622;
+    color: #f4e4c1;
+    font-family: 'Inter', sans-serif;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-radius: 0px;
+  }
+}
+
+@layer components {
+  .text-spread-shadow {
+    text-shadow:
+      0 2px 14px rgba(10, 8, 7, 0.92),
+      0 0 28px rgba(10, 8, 7, 0.72);
+  }
+
+  .text-spread-shadow-lg {
+    text-shadow:
+      0 2px 10px rgba(4, 6, 10, 0.98),
+      0 4px 26px rgba(4, 6, 10, 0.94),
+      0 10px 48px rgba(4, 6, 10, 0.9);
+  }
+
+  .chat-feather-bg {
+    background: linear-gradient(
+      to left,
+      rgba(8, 13, 22, 0.86) 0%,
+      rgba(8, 13, 22, 0.58) 62%,
+      rgba(8, 13, 22, 0) 100%
+    );
+  }
+}
+
+/* Clean Modern Scrollbar */
+.modern-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.modern-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modern-scroll::-webkit-scrollbar-thumb {
+  background: rgba(196, 164, 124, 0.35);
+}
+
+.modern-scroll::-webkit-scrollbar-thumb:hover {
+  background: #e89b3c;
+}
+
+.modern-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196, 164, 124, 0.35) transparent;
+}
+
+/* Sharp Modern Volume Slider (zero rounded boxes) */
+.modern-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  background: rgba(196, 164, 124, 0.25);
+  border-radius: 0px;
+  outline: none;
+  cursor: pointer;
+}
+
+.modern-slider:focus-visible {
+  outline: 1px solid #e89b3c;
+  outline-offset: 3px;
+}
+
+.modern-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 12px;
+  background: #e89b3c;
+  border-radius: 0px;
+  cursor: pointer;
+}
+
+.modern-slider::-moz-range-thumb {
+  width: 10px;
+  height: 12px;
+  background: #e89b3c;
+  border: 0;
+  border-radius: 0px;
+  cursor: pointer;
+}
+
+/* Smooth 12-Bar Modern Radio Equalizer */
+@keyframes eqWave1 {
+  0%,
+  100% {
+    transform: scaleY(0.22);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes eqWave2 {
+  0%,
+  100% {
+    transform: scaleY(0.85);
+  }
+  50% {
+    transform: scaleY(0.2);
+  }
+}
+
+@keyframes eqWave3 {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+}
+
+.eq-playing .eq-bar-1 { animation: eqWave1 0.75s ease-in-out infinite; }
+.eq-playing .eq-bar-2 { animation: eqWave2 0.62s ease-in-out infinite; }
+.eq-playing .eq-bar-3 { animation: eqWave3 0.85s ease-in-out infinite; }
+.eq-playing .eq-bar-4 { animation: eqWave2 0.70s ease-in-out 0.15s infinite; }
+.eq-playing .eq-bar-5 { animation: eqWave1 0.65s ease-in-out 0.25s infinite; }
+.eq-playing .eq-bar-6 { animation: eqWave3 0.78s ease-in-out 0.1s infinite; }
+.eq-playing .eq-bar-7 { animation: eqWave1 0.68s ease-in-out 0.3s infinite; }
+.eq-playing .eq-bar-8 { animation: eqWave2 0.82s ease-in-out 0.2s infinite; }
+.eq-playing .eq-bar-9 { animation: eqWave3 0.64s ease-in-out 0.35s infinite; }
+.eq-playing .eq-bar-10 { animation: eqWave1 0.74s ease-in-out 0.12s infinite; }
+.eq-playing .eq-bar-11 { animation: eqWave2 0.66s ease-in-out 0.28s infinite; }
+.eq-playing .eq-bar-12 { animation: eqWave3 0.80s ease-in-out 0.18s infinite; }
+
+/* =========================================================
+   WORLD & ENVIRONMENT STEPPED 16-BIT ANIMATIONS
+   ========================================================= */
+@keyframes steamRise {
+  0% {
+    transform: translateY(0px);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateY(-2px) translateX(1px);
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-5px) translateX(-1px);
+    opacity: 0.15;
+  }
+}
+
+@keyframes steamBurstRise {
+  0% {
+    transform: translateY(1px) scale(0.95);
+    opacity: 0.98;
+  }
+  35% {
+    transform: translateY(-3px) translateX(1px) scale(1.06);
+    opacity: 0.9;
+  }
+  70% {
+    transform: translateY(-7px) translateX(-1px) scale(1.1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-10px) translateX(1px);
+    opacity: 0.06;
+  }
+}
+
+@keyframes stoveFlicker {
+  0% {
+    transform: scaleY(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scaleY(1.18);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(0.85);
+    opacity: 0.82;
+  }
+}
+
+@keyframes bulbFlicker {
+  0%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.68;
+  }
+  92% {
+    opacity: 0.96;
+  }
+  96% {
+    opacity: 0.58;
+  }
+}
+
+@keyframes truckDrive {
+  0% {
+    transform: translateX(-160px);
+  }
+  100% {
+    transform: translateX(520px);
+  }
+}
+
+@keyframes fogDrift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@keyframes sitPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes sparkFlash {
+  0% {
+    opacity: 1;
+    transform: scale(0.95);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  75% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+
+@keyframes speechPop {
+  0% {
+    opacity: 0;
+    transform: translateY(3px) scale(0.92);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes dogBreathe {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-1px) scaleY(1.04);
+  }
+}
+
+@keyframes dogEarTwitch {
+  0%,
+  84%,
+  100% {
+    transform: translateY(0px);
+  }
+  88%,
+  94% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes dogTailWag {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(1px, -2px);
+  }
+}
+
+@keyframes heartFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translateY(-6px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes rainStep {
+  0% {
+    transform: translate(0px, -18px);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate(-3px, 14px);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-6px, 46px);
+    opacity: 0.1;
+  }
+}
+
+@keyframes eqStep {
+  0% {
+    transform: scaleY(0.3);
+  }
+  33% {
+    transform: scaleY(1);
+  }
+  66% {
+    transform: scaleY(0.55);
+  }
+  100% {
+    transform: scaleY(0.8);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.anim-steam {
+  animation: steamRise 1.6s steps(4, end) infinite;
+}
+
+.anim-steam-2 {
+  animation: steamRise 1.9s steps(4, end) 0.55s infinite;
+}
+
+.anim-steam-burst {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: steamBurstRise 0.95s steps(4, end) infinite;
+}
+
+.anim-stove {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: stoveFlicker 0.55s steps(2, end) infinite;
+}
+
+.anim-bulb {
+  animation: bulbFlicker 3.6s steps(2, end) infinite;
+}
+
+.anim-bulb-b {
+  animation: bulbFlicker 4.4s steps(2, end) 0.9s infinite;
+}
+
+.anim-truck {
+  animation: truckDrive 20s steps(80, end) infinite;
+}
+
+.anim-fog {
+  animation: fogDrift 5.5s steps(4, end) infinite;
+}
+
+.anim-sit-pulse {
+  animation: sitPulse 1.6s steps(2, end) infinite;
+}
+
+.clink-spark-active {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkFlash 1.05s steps(4, end) forwards;
+}
+
+.anim-speech-pop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: speechPop 0.24s steps(3, end) forwards;
+}
+
+.anim-dog-breathe {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: dogBreathe 3.2s steps(2, end) infinite;
+}
+
+.anim-dog-ear {
+  animation: dogEarTwitch 4.8s steps(2, end) infinite;
+}
+
+.anim-dog-wag {
+  animation: dogTailWag 0.28s steps(2, end) infinite;
+}
+
+.anim-heart-float {
+  animation: heartFloat 1.3s steps(5, end) infinite;
+}
+
+.anim-rain {
+  animation: rainStep 0.9s steps(4, end) infinite;
+}
+
+.anim-star {
+  animation: starTwinkle 2.6s steps(2, end) infinite;
+}
+
+.anim-eq {
+  transform-origin: bottom;
+  animation: eqStep 0.9s steps(3, end) infinite;
+}
+
+.anim-eq-paused {
+  animation: none;
+  transform: scaleY(0.25);
+}
+
+/* =========================================================
+   SHARED CHARACTER MICRO-ANIMATIONS (STEPPED)
+   ========================================================= */
+@keyframes charBreathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes charHeadNod {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0px);
+  }
+  25%,
+  75% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes eyeBlinkScale {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  96% {
+    transform: scaleY(0.5);
+  }
+}
+
+@keyframes footTap {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes scarfSway {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes legSwing {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes legSwingAlt {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(-1px, -1px);
+  }
+}
+
+@keyframes breathPuffRight {
+  0%,
+  56% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  63% {
+    opacity: 0.85;
+    transform: translate(0px, 0px);
+  }
+  75% {
+    opacity: 0.65;
+    transform: translate(2px, -1px);
+  }
+  88% {
+    opacity: 0.35;
+    transform: translate(4px, -2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, -3px);
+  }
+}
+
+@keyframes breathPuffLeft {
+  0%,
+  56% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  63% {
+    opacity: 0.85;
+    transform: translate(0px, 0px);
+  }
+  75% {
+    opacity: 0.65;
+    transform: translate(-2px, -1px);
+  }
+  88% {
+    opacity: 0.35;
+    transform: translate(-4px, -2px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-5px, -3px);
+  }
+}
+
+@keyframes glassesGlint {
+  0%,
+  82%,
+  100% {
+    opacity: 0.2;
+  }
+  88%,
+  94% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes phoneGlow {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   BHAIYA & POURING CHOREOGRAPHY
+   ========================================================= */
+@keyframes bhaiyaBlink {
+  0%,
+  91%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  92%,
+  95% {
+    opacity: 0;
+  }
+}
+
+@keyframes bhaiyaStir {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  25% {
+    transform: translate(-2px, 1px);
+  }
+  50% {
+    transform: translate(-1px, 2px);
+  }
+  75% {
+    transform: translate(1px, 1px);
+  }
+}
+
+@keyframes bhaiyaPourLean {
+  0%,
+  100% {
+    transform: translate(-4px, 0px);
+  }
+  50% {
+    transform: translate(-5px, 0px);
+  }
+}
+
+@keyframes bhaiyaPourArm {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  50% {
+    transform: translate(0px, -1px);
+  }
+}
+
+@keyframes bhaiyaSpeak {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes pourStreamPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes pourFlowDrop {
+  0% {
+    transform: translate(0px, 0px);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-1px, 1px);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-2px, 2px);
+    opacity: 0.35;
+  }
+}
+
+@keyframes pourSplashHop {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(0px, -1px);
+    opacity: 0.7;
+  }
+}
+
+@keyframes typingDotBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0px);
+  }
+  30% {
+    transform: translateY(-2px);
+  }
+}
+
+.anim-bhaiya-breathe {
+  animation: charBreathe 2.2s steps(2, end) infinite;
+}
+
+.anim-bhaiya-nod {
+  animation: charHeadNod 1.15s steps(2, end) infinite;
+}
+
+.anim-blink-bhaiya {
+  animation: bhaiyaBlink 4.2s steps(1, end) infinite;
+}
+
+.anim-bhaiya-stir {
+  animation: bhaiyaStir 1.4s steps(4, end) infinite;
+}
+
+.bhaiya-pour-active {
+  animation: bhaiyaPourLean 0.7s steps(2, end) infinite;
+}
+
+.anim-bhaiya-pour-arm {
+  animation: bhaiyaPourArm 0.45s steps(2, end) infinite;
+}
+
+.anim-bhaiya-speak {
+  animation: bhaiyaSpeak 0.38s steps(2, end) infinite;
+}
+
+.anim-bhaiya-clink {
+  animation: charBreathe 0.45s steps(2, end) 3;
+}
+
+.pour-stream-active {
+  animation: pourStreamPulse 0.3s steps(2, end) infinite;
+}
+
+.anim-pour-flow {
+  animation: pourFlowDrop 0.36s steps(3, end) infinite;
+}
+
+.anim-pour-splash {
+  animation: pourSplashHop 0.32s steps(2, end) infinite;
+}
+
+.anim-typing-dots rect:nth-child(1) {
+  animation: typingDotBounce 0.9s steps(2, end) infinite 0s;
+}
+
+.anim-typing-dots rect:nth-child(2) {
+  animation: typingDotBounce 0.9s steps(2, end) infinite 0.18s;
+}
+
+.anim-typing-dots rect:nth-child(3) {
+  animation: typingDotBounce 0.9s steps(2, end) infinite 0.36s;
+}
+
+/* =========================================================
+   SEATED CHARACTERS — PRESET & DIRECTIONAL STEPPED ANIMATIONS
+   ========================================================= */
+@keyframes sipLeftTowardFace {
+  0%,
+  62%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  68%,
+  74% {
+    transform: translate(-1px, -2px);
+  }
+  75%,
+  84% {
+    transform: translate(-3px, -3px);
+  }
+  85%,
+  90% {
+    transform: translate(-1px, -2px);
+  }
+}
+
+@keyframes sipRightTowardFace {
+  0%,
+  62%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  68%,
+  74% {
+    transform: translate(1px, -2px);
+  }
+  75%,
+  84% {
+    transform: translate(3px, -3px);
+  }
+  85%,
+  90% {
+    transform: translate(1px, -2px);
+  }
+}
+
+@keyframes clinkLeanRight {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  20%,
+  70% {
+    transform: translate(2px, -1px);
+  }
+  42% {
+    transform: translate(3px, -2px);
+  }
+}
+
+@keyframes clinkLeanLeft {
+  0%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+  20%,
+  70% {
+    transform: translate(-2px, -1px);
+  }
+  42% {
+    transform: translate(-3px, -2px);
+  }
+}
+
+.anim-char-breathe-a {
+  animation: charBreathe 2.3s steps(2, end) infinite;
+}
+
+.anim-char-breathe-b {
+  animation: charBreathe 2.5s steps(2, end) 0.55s infinite;
+}
+
+.anim-char-nod-a {
+  animation: charHeadNod 1.2s steps(2, end) infinite;
+}
+
+.anim-char-nod-b {
+  animation: charHeadNod 1.2s steps(2, end) 0.3s infinite;
+}
+
+.anim-char-blink-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeBlinkScale 4.1s steps(1, end) infinite;
+}
+
+.anim-char-blink-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eyeBlinkScale 4.7s steps(1, end) 1.4s infinite;
+}
+
+.anim-scarf-sway {
+  animation: scarfSway 3.2s steps(2, end) infinite;
+}
+
+.anim-foot-tap-a {
+  animation: footTap 0.9s steps(2, end) infinite;
+}
+
+.anim-foot-tap-b {
+  animation: footTap 0.9s steps(2, end) 0.45s infinite;
+}
+
+.anim-leg-swing {
+  animation: legSwing 2.2s steps(2, end) infinite;
+}
+
+.anim-leg-swing-alt {
+  animation: legSwingAlt 2.2s steps(2, end) 1.1s infinite;
+}
+
+.anim-breath-puff-right {
+  animation: breathPuffRight 5.4s steps(4, end) infinite;
+}
+
+.anim-breath-puff-left {
+  animation: breathPuffLeft 6.1s steps(4, end) 2.3s infinite;
+}
+
+.anim-glasses-glint {
+  animation: glassesGlint 4.8s steps(2, end) infinite;
+}
+
+.anim-phone-glow {
+  animation: phoneGlow 2.4s steps(2, end) infinite;
+}
+
+/* Right-facing character lifts cup left-up toward mouth; left-facing lifts right-up */
+.anim-sip-right-facing {
+  animation: sipLeftTowardFace 5.8s steps(1, end) infinite;
+}
+
+.anim-sip-left-facing {
+  animation: sipRightTowardFace 6.2s steps(1, end) 1.4s infinite;
+}
+
+.anim-clink-right {
+  animation: clinkLeanRight 1.05s steps(3, end) forwards;
+}
+
+.anim-clink-left {
+  animation: clinkLeanLeft 1.05s steps(3, end) forwards;
+}
+
+/* Legacy per-seat aliases retained for compatibility */
+.anim-breathe-kabir { animation: charBreathe 2.3s steps(2, end) infinite; }
+.anim-nod-kabir { animation: charHeadNod 1.2s steps(2, end) infinite; }
+.anim-blink-kabir { transform-box: fill-box; transform-origin: center; animation: eyeBlinkScale 4.1s steps(1, end) infinite; }
+.anim-foot-tap-kabir { animation: footTap 0.9s steps(2, end) infinite; }
+.anim-sip-kabir { animation: sipLeftTowardFace 5.6s steps(1, end) infinite; }
+.anim-clink-kabir { animation: clinkLeanRight 1.05s steps(3, end) forwards; }
+
+.anim-breathe-meera { animation: charBreathe 2.5s steps(2, end) 0.6s infinite; }
+.anim-nod-meera { animation: charHeadNod 1.2s steps(2, end) 0.3s infinite; }
+.anim-blink-meera { transform-box: fill-box; transform-origin: center; animation: eyeBlinkScale 4.8s steps(1, end) 1.5s infinite; }
+.anim-foot-tap-meera { animation: footTap 0.9s steps(2, end) 0.45s infinite; }
+.anim-sip-meera { animation: sipRightTowardFace 6.4s steps(1, end) 2.1s infinite; }
+.anim-clink-meera { animation: clinkLeanLeft 1.05s steps(3, end) forwards; }
+
+.anim-breathe-rohan { animation: charBreathe 2.1s steps(2, end) 0.45s infinite; }
+.anim-nod-rohan { animation: charHeadNod 1.2s steps(2, end) 0.15s infinite; }
+.anim-blink-rohan { transform-box: fill-box; transform-origin: center; animation: eyeBlinkScale 3.6s steps(1, end) 1.2s infinite; }
+.anim-sip-rohan { animation: sipLeftTowardFace 5.8s steps(1, end) 1.1s infinite; }
+.anim-clink-rohan { animation: clinkLeanRight 1.05s steps(3, end) forwards; }
+
+.anim-breathe-player { animation: charBreathe 1.9s steps(2, end) infinite; }
+.anim-nod-player { animation: charHeadNod 1.2s steps(2, end) infinite; }
+.anim-blink-player { transform-box: fill-box; transform-origin: center; animation: eyeBlinkScale 4.3s steps(1, end) 0.7s infinite; }
+.anim-sip-player { animation: sipRightTowardFace 6.2s steps(1, end) 1.8s infinite; }
+.anim-clink-player { animation: clinkLeanLeft 1.05s steps(3, end) forwards; }
+
+/* Landing Page Animated Arrival Motion */
+@keyframes emberFloat {
+  0% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.75;
+  }
+  65% {
+    transform: translateY(-90px) translateX(6px);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-150px) translateX(-4px);
+    opacity: 0;
+  }
+}
+
+@keyframes heroStepIn {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px);
+  }
+}
+
+@keyframes signFilamentPulse {
+  0%,
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 10px rgba(232, 155, 60, 0.35);
+  }
+  50% {
+    opacity: 0.84;
+    text-shadow: 0 0 18px rgba(255, 184, 104, 0.55);
+  }
+}
+
+@keyframes cursorBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.anim-ember-a { animation: emberFloat 5.2s steps(8, end) infinite; }
+.anim-ember-b { animation: emberFloat 6.4s steps(8, end) 1.4s infinite; }
+.anim-ember-c { animation: emberFloat 4.8s steps(8, end) 2.7s infinite; }
+.anim-hero-in { animation: heroStepIn 320ms steps(4, end) forwards; }
+.anim-sign-pulse { animation: signFilamentPulse 2.4s steps(2, end) infinite; }
+.anim-cursor-blink { animation: cursorBlink 0.9s steps(1, end) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
