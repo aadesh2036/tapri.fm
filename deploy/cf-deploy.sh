@@ -168,7 +168,11 @@ fi
 chown -R ec2-user:ec2-user /opt/tapri-fm
 chmod 600 /opt/tapri-fm/.env
 
-su - ec2-user -c "cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 describe tapri-backend >/dev/null 2>&1 && pm2 reload ./deploy/ecosystem.config.cjs --env production --update-env || pm2 start ./deploy/ecosystem.config.cjs --env production) && pm2 save"
+if [ -x /usr/bin/node-20 ]; then
+  alternatives --set node /usr/bin/node-20 || ln -sf /usr/bin/node-20 /etc/alternatives/node
+fi
+
+su - ec2-user -c "cd /opt/tapri-fm && npm ci --omit=dev --ignore-scripts && (pm2 delete tapri-backend >/dev/null 2>&1 || true) && pm2 start ./deploy/ecosystem.config.cjs --env production && pm2 save"
 
 cat > /etc/caddy/Caddyfile <<'CADDY_EOF'
 ${API_DOMAIN} {

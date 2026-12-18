@@ -238,6 +238,7 @@ Resources:
 
           dnf update -y
           dnf install -y nodejs20 npm jq tar gzip libcap
+          alternatives --set node /usr/bin/node-20 || ln -sf /usr/bin/node-20 /etc/alternatives/node
 
           npm install -g pm2
 
