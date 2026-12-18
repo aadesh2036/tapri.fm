@@ -1,0 +1,33 @@
+# TAPRI.FM Production Reverse Proxy (Caddy v2)
+# Automatic Let's Encrypt HTTPS + WebSocket (wss://) upgrade to backend on 127.0.0.1:3001.
+# Provide TAPRI_DOMAIN via systemd environment (e.g. api.tapri.example.com).
+
+{$TAPRI_DOMAIN:tapri.example.com} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Backend healthcheck route (GET /health -> {"ok":true,...})
+	handle /health {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	# HTTP API (/snapshot) and WebSocket (wss://) proxy.
+	# Caddy v2 preserves Connection and Upgrade headers automatically for WebSockets.
+	handle {
+		reverse_proxy 127.0.0.1:3001 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+}

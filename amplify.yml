@@ -1,0 +1,28 @@
+# AWS Amplify Hosting build specification for the TAPRI.FM npm workspaces monorepo.
+#
+# Configure production frontend env vars in Amplify Console (use https:// and wss:// endpoints):
+#   VITE_API_URL=https://api.example.com
+#   VITE_WS_URL=wss://api.example.com
+#   VITE_MEDIA_BASE_URL=https://media.example.com
+#
+# Configure SPA Rewrite rule in Amplify Console (Hosting -> Rewrites and redirects):
+#   Source: /<^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|mp3)$)([^.]+$)+/>
+#   Target: /index.html
+#   Type:   200 (Rewrite)
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci
+    build:
+      commands:
+        - npm --workspace frontend run build
+  artifacts:
+    baseDirectory: frontend/dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - frontend/node_modules/**/*

@@ -1,0 +1,466 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  TAPRI.FM — Production Stack (DynamoDB Single-Table, S3 OAC Media & Artifacts,
+  Hardened EC2 Origin + CloudFront WSS/HTTPS + AWS Amplify Hosting).
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: tapri-fm
+    AllowedPattern: '^[a-z0-9-]+$'
+    Description: Resource name prefix.
+  EnvironmentName:
+    Type: String
+    Default: prod
+    AllowedValues: [dev, staging, prod]
+  VpcId:
+    Type: AWS::EC2::VPC::Id
+    Description: VPC ID where EC2 backend will be launched.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+    Description: Public Subnet ID for the EC2 backend.
+  InstanceType:
+    Type: String
+    Default: t3.micro
+    AllowedValues: [t3.micro, t3.small, t3.medium]
+  LatestAmiId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64
+  CloudFrontPrefixListId:
+    Type: String
+    Default: pl-9aa247f3
+    Description: AWS managed prefix list for com.amazonaws.global.cloudfront.origin-facing in this region.
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 24
+    Description: High-entropy HS256 JWT signing secret (min 24 chars).
+  OriginVerifySecret:
+    Type: String
+    NoEcho: true
+    MinLength: 24
+    Description: Secret shared between CloudFront and EC2 via X-Tapri-Origin-Secret.
+  AllowedOrigins:
+    Type: String
+    Default: https://localhost
+    Description: Comma-separated allowed browser origins (updated automatically by cf-deploy.sh).
+
+Resources:
+  # ============================================================================
+  # 1. DynamoDB Single-Table (Rooms, Seats, Messages @ 6 AM IST TTL + Permanent Users)
+  # ============================================================================
+  TapriTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub '${ProjectName}-${EnvironmentName}-room'
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      SSESpecification:
+        SSEEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref EnvironmentName
+
+  # ============================================================================
+  # 2. Private S3 Buckets (Media served strictly via CloudFront OAC + Artifacts)
+  # ============================================================================
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-media-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, HEAD]
+            AllowedOrigins: ['*']
+            AllowedHeaders: ['*']
+            MaxAge: 86400
+
+  ArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${ProjectName}-artifacts-${AWS::AccountId}-${AWS::Region}'
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireOldArtifacts
+            Status: Enabled
+            ExpirationInDays: 14
+
+  MediaOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${ProjectName}-${EnvironmentName}-media-oac'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # ============================================================================
+  # 3. Least-Privilege EC2 Role & Security Group (Zero 0.0.0.0/0, Zero SSH Port)
+  # ============================================================================
+  Ec2Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${ProjectName}-${EnvironmentName}-ec2-role-${AWS::Region}'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Policies:
+        - PolicyName: !Sub '${ProjectName}-ec2-least-privilege'
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: BedrockNovaLiteInvoke
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}:*:inference-profile/apac.amazon.nova-lite-v1:0'
+                  - 'arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0'
+                  - !Sub 'arn:aws:bedrock:${AWS::Region}::foundation-model/amazon.nova-lite-v1:0'
+              - Sid: DynamoDBTapriTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:DescribeTable
+                Resource:
+                  - !GetAtt TapriTable.Arn
+              - Sid: ArtifactsAndMediaRead
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt ArtifactsBucket.Arn
+                  - !Sub '${ArtifactsBucket.Arn}/*'
+                  - !GetAtt MediaBucket.Arn
+                  - !Sub '${MediaBucket.Arn}/*'
+
+  Ec2InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: !Sub '${ProjectName}-${EnvironmentName}-ec2-profile-${AWS::Region}'
+      Roles:
+        - !Ref Ec2Role
+
+  Ec2SecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub '${ProjectName}-${EnvironmentName}-ec2-sg'
+      GroupDescription: Allow HTTP ONLY from AWS CloudFront origin-facing prefix list (zero SSH/direct ingress).
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourcePrefixListId: !Ref CloudFrontPrefixListId
+          Description: CloudFront Origin-Facing IPv4 Ranges Only
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+          Description: Outbound HTTPS to Bedrock, DynamoDB, S3, SSM, dnf
+
+  # ============================================================================
+  # 4. Hardened EC2 Origin (AL2023 + IMDSv2 + Node 20 + Nginx + PM2)
+  # ============================================================================
+  TapriInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref LatestAmiId
+      InstanceType: !Ref InstanceType
+      IamInstanceProfile: !Ref Ec2InstanceProfile
+      NetworkInterfaces:
+        - DeviceIndex: '0'
+          SubnetId: !Ref SubnetId
+          AssociatePublicIpAddress: true
+          GroupSet:
+            - !Ref Ec2SecurityGroup
+      MetadataOptions:
+        HttpTokens: required
+        HttpPutResponseHopLimit: 1
+        HttpEndpoint: enabled
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs:
+            VolumeSize: 20
+            VolumeType: gp3
+            Encrypted: true
+            DeleteOnTermination: true
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${EnvironmentName}-backend'
+        - Key: Project
+          Value: !Ref ProjectName
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          exec > >(tee /var/log/tapri-bootstrap.log | logger -t tapri-bootstrap -s 2>/dev/console) 2>&1
+
+          # Swapfile safety net for 1GB t3.micro
+          if [ ! -f /swapfile ]; then
+            dd if=/dev/zero of=/swapfile bs=1M count=1024 status=none
+            chmod 600 /swapfile
+            mkswap /swapfile
+            swapon /swapfile
+            echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+          fi
+
+          dnf update -y
+          dnf install -y nodejs20 npm nginx jq tar gzip
+
+          npm install -g pm2
+
+          mkdir -p /opt/tapri-fm/logs
+          chown -R ec2-user:ec2-user /opt/tapri-fm
+
+          cat > /etc/nginx/nginx.conf <<'NGINX_EOF'
+          user nginx;
+          worker_processes auto;
+          error_log /var/log/nginx/error.log notice;
+          pid /run/nginx.pid;
+
+          events {
+              worker_connections 1024;
+          }
+
+          http {
+              include /etc/nginx/mime.types;
+              default_type application/octet-stream;
+              sendfile on;
+              keepalive_timeout 65;
+              server_tokens off;
+
+              map $http_upgrade $connection_upgrade {
+                  default upgrade;
+                  '' close;
+              }
+
+              server {
+                  listen 80 default_server;
+                  listen [::]:80 default_server;
+                  server_name _;
+                  client_max_body_size 32k;
+
+                  location / {
+                      proxy_pass http://127.0.0.1:3001;
+                      proxy_http_version 1.1;
+                      proxy_set_header Upgrade $http_upgrade;
+                      proxy_set_header Connection $connection_upgrade;
+                      proxy_set_header Host $host;
+                      proxy_set_header X-Real-IP $remote_addr;
+                      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                      proxy_set_header X-Forwarded-Proto https;
+                      proxy_read_timeout 120s;
+                      proxy_send_timeout 120s;
+                  }
+              }
+          }
+          NGINX_EOF
+
+          nginx -t
+          systemctl enable --now nginx
+
+          cat > /opt/tapri-fm/.env <<'ENV_EOF'
+          NODE_ENV=production
+          PORT=3001
+          TRUST_PROXY=true
+          ORIGIN_VERIFY_SECRET=${OriginVerifySecret}
+          ALLOWED_ORIGINS=${AllowedOrigins}
+          JWT_SECRET=${JwtSecret}
+          AUTH_PROVIDER=guest_jwt
+          ALLOW_GUEST_AUTH=false
+          STORAGE_MODE=dynamodb
+          DYNAMODB_TABLE_NAME=${TapriTable}
+          AWS_REGION=${AWS::Region}
+          AI_PROVIDER=bedrock
+          BEDROCK_MODEL_ID=apac.amazon.nova-lite-v1:0
+          MAX_STALLS=15
+          MAX_SOLO_COUNTERS=60
+          MAX_TOTAL_CONNECTIONS=150
+          MAX_CUSTOM_STALLS=25
+          MAX_HEAP_MB=700
+          HTTP_REQS_PER_MIN_IP=90
+          MAX_CONNS_PER_IP=4
+          MAX_CONNS_PER_USER=3
+          MAX_SIGNUPS_PER_IP_HOUR=6
+          MAX_GUEST_SESSIONS_PER_MIN_IP=4
+          MAX_CUSTOM_STALLS_PER_IP_HOUR=3
+          GLOBAL_AI_MAX_PER_MIN=35
+          GLOBAL_AI_DAILY_CAP=2000
+          MAX_CONCURRENT_BEDROCK=4
+          ENV_EOF
+          chown ec2-user:ec2-user /opt/tapri-fm/.env
+          chmod 600 /opt/tapri-fm/.env
+
+          env PATH="$PATH:/usr/local/bin:/usr/bin" pm2 startup systemd -u ec2-user --hp /home/ec2-user || true
+          echo "TAPRI_BOOTSTRAP_READY" > /opt/tapri-fm/.bootstrap-done
+
+  TapriEip:
+    Type: AWS::EC2::EIP
+    Properties:
+      Domain: vpc
+      Tags:
+        - Key: Name
+          Value: !Sub '${ProjectName}-${EnvironmentName}-eip'
+
+  TapriEipAssoc:
+    Type: AWS::EC2::EIPAssociation
+    Properties:
+      AllocationId: !GetAtt TapriEip.AllocationId
+      InstanceId: !Ref TapriInstance
+
+  # ============================================================================
+  # 5. CloudFront HTTPS / WSS Reverse Proxy + S3 Audio Distribution
+  # ============================================================================
+  TapriDistribution:
+    Type: AWS::CloudFront::Distribution
+    DependsOn: TapriEipAssoc
+    Properties:
+      DistributionConfig:
+        Comment: !Sub 'TAPRI.FM (${EnvironmentName}) HTTPS+WSS API and S3 Audio CDN'
+        Enabled: true
+        HttpVersion: http2
+        PriceClass: PriceClass_200
+        Origins:
+          - Id: TapriBackendOrigin
+            DomainName: !Sub
+              - 'ec2-${DashedIp}.${AWS::Region}.compute.amazonaws.com'
+              - DashedIp: !Join ['-', !Split ['.', !Ref TapriEip]]
+            CustomOriginConfig:
+              HTTPPort: 80
+              OriginProtocolPolicy: http-only
+              OriginReadTimeout: 60
+              OriginKeepaliveTimeout: 60
+            OriginCustomHeaders:
+              - HeaderName: X-Tapri-Origin-Secret
+                HeaderValue: !Ref OriginVerifySecret
+          - Id: TapriMediaS3Origin
+            DomainName: !GetAtt MediaBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt MediaOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ''
+        DefaultCacheBehavior:
+          TargetOriginId: TapriBackendOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: false
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+        CacheBehaviors:
+          - PathPattern: /audio/*
+            TargetOriginId: TapriMediaS3Origin
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: AllowCloudFrontOACRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub '${MediaBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${TapriDistribution}'
+
+  # ============================================================================
+  # 6. AWS Amplify Hosting App & Main Branch
+  # ============================================================================
+  TapriAmplifyApp:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Sub '${ProjectName}-${EnvironmentName}-web'
+      Platform: WEB
+      CustomRules:
+        - Source: '</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp|mp3)$)([^.]+$)+/>'
+          Target: /index.html
+          Status: '200'
+
+  TapriAmplifyBranch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt TapriAmplifyApp.AppId
+      BranchName: main
+      EnableAutoBuild: false
+      Stage: PRODUCTION
+
+Outputs:
+  DynamoTableName:
+    Value: !Ref TapriTable
+  MediaBucketName:
+    Value: !Ref MediaBucket
+  ArtifactsBucketName:
+    Value: !Ref ArtifactsBucket
+  Ec2InstanceId:
+    Value: !Ref TapriInstance
+  Ec2PublicIp:
+    Value: !Ref TapriEip
+  CloudFrontDomain:
+    Value: !GetAtt TapriDistribution.DomainName
+  ApiUrl:
+    Value: !Sub 'https://${TapriDistribution.DomainName}'
+  WebSocketUrl:
+    Value: !Sub 'wss://${TapriDistribution.DomainName}'
+  MediaBaseUrl:
+    Value: !Sub 'https://${TapriDistribution.DomainName}/audio'
+  AmplifyAppId:
+    Value: !GetAtt TapriAmplifyApp.AppId
+  AmplifyBranchName:
+    Value: !GetAtt TapriAmplifyBranch.BranchName
+  AmplifyUrl:
+    Value: !Sub 'https://main.${TapriAmplifyApp.DefaultDomain}'
