@@ -997,6 +997,9 @@ export async function startTapriServer(
 }
 
 const isEntrypoint = (() => {
+  if (process.env.pm_id !== undefined) {
+    return true;
+  }
   if (!process.argv[1]) return false;
   try {
     return (
