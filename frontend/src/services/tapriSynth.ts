@@ -65,6 +65,23 @@ const PROGRESSIONS: number[][][] = [
   ],
 ];
 
+const MELODY_SCALES: number[][] = [
+  [293.66, 329.63, 349.23, 440.0, 523.25, 587.33],
+  [349.23, 392.0, 415.3, 466.16, 523.25, 622.25],
+  [329.63, 369.99, 392.0, 493.88, 554.37, 659.25],
+  [220.0, 261.63, 293.66, 329.63, 392.0, 440.0],
+];
+
+function createNoiseBuffer(ctx: AudioContext, seconds: number): AudioBuffer {
+  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) {
+    data[i] = Math.random() * 2 - 1;
+  }
+  return buffer;
+}
+
 function getAudioContextConstructor(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
   const w = window as unknown as {
@@ -122,12 +139,15 @@ function createVinylCrackleBuffer(ctx: AudioContext, seconds: number): AudioBuff
 export class TapriLofiSynth {
   private ctx: AudioContext | null = null;
   private musicBus: GainNode | null = null;
+  private drumBus: GainNode | null = null;
   private epFilter: BiquadFilterNode | null = null;
   private kettleBus: GainNode | null = null;
   private windBus: GainNode | null = null;
+  private drumNoiseBuffer: AudioBuffer | null = null;
 
   private activeSources: AudioScheduledSourceNode[] = [];
   private chordTimer: number | null = null;
+  private beatStep = 0;
   private chordStep = 0;
   private isMusicRunning = false;
   private currentTrackIndex = 0;
@@ -143,15 +163,21 @@ export class TapriLofiSynth {
     const ctx = new Ctor();
     this.ctx = ctx;
 
-    // 1. Music bus + warm low-pass electric piano tone shaper + vinyl crackle
+    // 1. Music bus + warm low-pass electric piano tone shaper + drum bus + vinyl crackle
     const musicBus = ctx.createGain();
     musicBus.gain.value = 0;
     musicBus.connect(ctx.destination);
     this.musicBus = musicBus;
 
+    const drumBus = ctx.createGain();
+    drumBus.gain.value = 0.85;
+    drumBus.connect(musicBus);
+    this.drumBus = drumBus;
+    this.drumNoiseBuffer = createNoiseBuffer(ctx, 0.25);
+
     const epFilter = ctx.createBiquadFilter();
     epFilter.type = 'lowpass';
-    epFilter.frequency.value = 820;
+    epFilter.frequency.value = 1100;
     epFilter.Q.value = 0.7;
     epFilter.connect(musicBus);
     this.epFilter = epFilter;
@@ -298,12 +324,14 @@ export class TapriLofiSynth {
   private startChordLoop(): void {
     this.stopChordLoop();
     this.isMusicRunning = true;
-    this.playNextChord();
+    this.beatStep = 0;
+    this.playNextBeatStep();
+    // 16th-note swing grid (~180ms step ~= 83 BPM) so fallback always has crisp boom-bap beats
     this.chordTimer = window.setInterval(() => {
       if (this.isMusicRunning) {
-        this.playNextChord();
+        this.playNextBeatStep();
       }
-    }, 2600);
+    }, 180);
   }
 
   private stopChordLoop(): void {
@@ -314,7 +342,122 @@ export class TapriLofiSynth {
     }
   }
 
+  private triggerKick(ctx: AudioContext, drumBus: GainNode, now: number): void {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.065);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.42, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+    osc.connect(gain);
+    gain.connect(drumBus);
+    osc.start(now);
+    osc.stop(now + 0.28);
+  }
+
+  private triggerSnare(ctx: AudioContext, drumBus: GainNode, now: number): void {
+    if (this.drumNoiseBuffer) {
+      const noise = ctx.createBufferSource();
+      noise.buffer = this.drumNoiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1850;
+      bp.Q.value = 0.85;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      noise.connect(bp);
+      bp.connect(gain);
+      gain.connect(drumBus);
+      noise.start(now);
+      noise.stop(now + 0.15);
+    }
+    const tone = ctx.createOscillator();
+    tone.type = 'triangle';
+    tone.frequency.setValueAtTime(185, now);
+    tone.frequency.exponentialRampToValueAtTime(115, now + 0.07);
+    const tGain = ctx.createGain();
+    tGain.gain.setValueAtTime(0.18, now);
+    tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    tone.connect(tGain);
+    tGain.connect(drumBus);
+    tone.start(now);
+    tone.stop(now + 0.1);
+  }
+
+  private triggerHat(ctx: AudioContext, drumBus: GainNode, now: number, openHat: boolean): void {
+    if (!this.drumNoiseBuffer) return;
+    const noise = ctx.createBufferSource();
+    noise.buffer = this.drumNoiseBuffer;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 6200;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(openHat ? 0.085 : 0.055, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (openHat ? 0.14 : 0.045));
+    noise.connect(hp);
+    hp.connect(gain);
+    gain.connect(drumBus);
+    noise.start(now);
+    noise.stop(now + (openHat ? 0.16 : 0.055));
+  }
+
+  private playNextBeatStep(): void {
+    const ctx = this.ctx;
+    const epFilter = this.epFilter;
+    const drumBus = this.drumBus;
+    if (!ctx || !epFilter || ctx.state !== 'running') return;
+
+    const stepInBar = this.beatStep % 16;
+    const barNum = Math.floor(this.beatStep / 16);
+    this.beatStep = (this.beatStep + 1) % 64;
+    const swing = stepInBar % 2 === 1 ? 0.018 : 0;
+    const now = ctx.currentTime + swing;
+
+    if (drumBus) {
+      if (stepInBar === 0 || stepInBar === 6 || stepInBar === 10 || (barNum % 2 === 1 && stepInBar === 14)) {
+        this.triggerKick(ctx, drumBus, now);
+      }
+      if (stepInBar === 4 || stepInBar === 12) {
+        this.triggerSnare(ctx, drumBus, now);
+      }
+      if (stepInBar % 2 === 0) {
+        this.triggerHat(ctx, drumBus, now, stepInBar === 14 && barNum % 2 === 1);
+      }
+    }
+
+    // Play chord + bass on beat 1 of each bar
+    if (stepInBar === 0) {
+      this.playNextChordAt(now);
+    }
+
+    // Sparse pentatonic/raag lo-fi lead note on melodic subdivisions
+    if (stepInBar === 0 || stepInBar === 3 || stepInBar === 8 || stepInBar === 11) {
+      const scale = MELODY_SCALES[Math.abs(this.currentTrackIndex) % MELODY_SCALES.length];
+      const noteFreq = scale[(barNum * 3 + stepInBar) % scale.length];
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(noteFreq, now);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.06, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      osc.connect(gain);
+      gain.connect(epFilter);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    }
+  }
+
   private playNextChord(): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    this.playNextChordAt(ctx.currentTime);
+  }
+
+  private playNextChordAt(now: number): void {
     const ctx = this.ctx;
     const epFilter = this.epFilter;
     if (!ctx || !epFilter || ctx.state !== 'running') return;
@@ -324,8 +467,7 @@ export class TapriLofiSynth {
     const chord = progression[this.chordStep % progression.length];
     this.chordStep = (this.chordStep + 1) % progression.length;
 
-    const now = ctx.currentTime;
-    const durationSec = 2.55;
+    const durationSec = 2.75;
 
     // Gentle root bass pulse
     const rootFreq = chord[0] / 2;
@@ -334,7 +476,7 @@ export class TapriLofiSynth {
     bassOsc.frequency.setValueAtTime(rootFreq, now);
     const bassGain = ctx.createGain();
     bassGain.gain.setValueAtTime(0.0001, now);
-    bassGain.gain.linearRampToValueAtTime(0.24, now + 0.14);
+    bassGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
     bassGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
     bassOsc.connect(bassGain);
     bassGain.connect(epFilter);
@@ -343,7 +485,7 @@ export class TapriLofiSynth {
 
     // Warm electric-piano voicing
     chord.forEach((freq, idx) => {
-      const startAt = now + idx * 0.025;
+      const startAt = now + idx * 0.022;
       const oscMain = ctx.createOscillator();
       oscMain.type = 'triangle';
       oscMain.frequency.setValueAtTime(freq, startAt);
@@ -354,9 +496,9 @@ export class TapriLofiSynth {
       oscWarm.frequency.setValueAtTime(freq, startAt);
 
       const voiceGain = ctx.createGain();
-      const peak = 0.085 / Math.sqrt(chord.length);
+      const peak = 0.075 / Math.sqrt(chord.length);
       voiceGain.gain.setValueAtTime(0.0001, startAt);
-      voiceGain.gain.linearRampToValueAtTime(peak, startAt + 0.09);
+      voiceGain.gain.linearRampToValueAtTime(peak, startAt + 0.06);
       voiceGain.gain.exponentialRampToValueAtTime(peak * 0.45, startAt + 1.2);
       voiceGain.gain.exponentialRampToValueAtTime(0.0001, startAt + durationSec);
 

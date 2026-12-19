@@ -199,19 +199,8 @@ export function createInitialSoloMessages(
   ];
 }
 
-export function createInitialAmbientMessages(nowMs: number = Date.now()): ChatMessage[] {
-  const t1 = nowMs - 30_000;
-
-  return [
-    {
-      id: `seed-1-${t1}`,
-      senderType: 'system',
-      senderName: 'TAPRI.FM',
-      text: 'Kettle simmering at 108.3 FM. Grab a stool to order chai or tag @bhaiya anytime.',
-      timestamp: formatIstTimestamp(t1),
-      createdAtMs: t1,
-    },
-  ];
+export function createInitialAmbientMessages(_nowMs: number = Date.now()): ChatMessage[] {
+  return [];
 }
 
 export function countSeatedHumans(seats: Seat[]): number {
@@ -376,6 +365,8 @@ export interface ITapriRepo {
   ): Promise<{ seat: Seat | null; seats: Seat[] }>;
   appendMessage(message: ChatMessage): Promise<ChatMessage[]>;
   getRecentMessages(limit?: number): Promise<ChatMessage[]>;
+  clearMessages(): Promise<void>;
+  reconcileOnBoot(): Promise<void>;
   getCounts(): Promise<RoomCounts>;
   getSnapshot(
     radio: RadioSyncState,

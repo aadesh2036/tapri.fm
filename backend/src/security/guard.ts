@@ -90,8 +90,20 @@ export function validateNickname(
   return { ok: true, nickname: trimmed };
 }
 
-const SPAM_LINK_RE = /(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/|bit\.ly\/)/i;
-const ABUSIVE_CONTENT_RE = /\b(?:fuck\s*you|motherfucker|bhenchod|madarchod|chutiya|randi|kill\s*yourself|kys|nigger|faggot|rape)\b/i;
+const SPAM_LINK_RE =
+  /(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/|discord\.com\/invite|wa\.me\/|youtu\.be\/|bit\.ly\/|\b[a-z0-9-]{2,}\.(?:com|net|org|xyz|ru|tk|top|club|online)\b)/i;
+const PERSONAL_INFO_RE =
+  /(?:\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|(?<!\d)(?:\+?\d[\s-]?){10,13}\d(?!\d))/;
+const ABUSIVE_CONTENT_RE =
+  /\b(?:fuck(?:ing|er|ed)?|motherfucker|bhenchod|madarchod|chutiya|bhosdike|bsdk|harami|randi|gandu|lodu|laude|bastard|bitch|asshole|cunt|slut|whore|kill\s*yourself|kys|nigger|nigga|faggot|retard|rape)\b/i;
+const REPEAT_CHAR_FLOOD_RE = /(.)\1{9,}/u;
+
+function isAllCapsShouting(text: string): boolean {
+  const letters = text.replace(/[^a-zA-Z]/g, '');
+  if (letters.length < 14) return false;
+  const upperCount = letters.replace(/[^A-Z]/g, '').length;
+  return upperCount / letters.length > 0.85;
+}
 
 export function sanitizeChatText(
   raw: unknown
@@ -123,7 +135,15 @@ export function sanitizeChatText(
     return {
       ok: false,
       code: 'CHAT_RESTRICTED',
-      message: 'Links are not allowed in Kadak Adda chat — keep it cozy!',
+      message: 'Links and promo invites are not allowed in Kadak Adda chat.',
+    };
+  }
+
+  if (PERSONAL_INFO_RE.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'CHAT_RESTRICTED',
+      message: 'Do not share phone numbers or email addresses in public chat.',
     };
   }
 
@@ -132,6 +152,22 @@ export function sanitizeChatText(
       ok: false,
       code: 'GUIDELINE_VIOLATION',
       message: 'Keep Kadak Adda respectful — abusive language violates tapri guidelines.',
+    };
+  }
+
+  if (REPEAT_CHAR_FLOOD_RE.test(cleaned)) {
+    return {
+      ok: false,
+      code: 'CHAT_RESTRICTED',
+      message: 'Avoid repeated character spam — keep messages clean.',
+    };
+  }
+
+  if (isAllCapsShouting(cleaned)) {
+    return {
+      ok: false,
+      code: 'CHAT_RESTRICTED',
+      message: 'Easy on ALL CAPS — keep the 2 AM tapri vibe chill.',
     };
   }
 
@@ -335,6 +371,7 @@ export class SecurityGuard {
   private fallbacksToday = 0;
   private fallbackDayStartedMs = Date.now();
   private readonly actionCooldowns = new Map<string, number>();
+  private readonly lastChatByUser = new Map<string, { text: string; atMs: number }>();
   private readonly sweepTimer: ReturnType<typeof setInterval>;
 
   constructor() {
@@ -391,6 +428,24 @@ export class SecurityGuard {
 
   checkChatMessage(userId: string, nowMs: number = Date.now()): RateCheckResult {
     return this.chatMsgLimiter.consume(userId, nowMs);
+  }
+
+  checkDuplicateMessage(
+    userId: string,
+    text: string,
+    nowMs: number = Date.now()
+  ): RateCheckResult {
+    const normalized = text.trim().toLowerCase().replace(/\s+/g, ' ');
+    const prev = this.lastChatByUser.get(userId);
+    const DUPLICATE_WINDOW_MS = 20_000;
+    if (prev && prev.text === normalized && nowMs - prev.atMs < DUPLICATE_WINDOW_MS) {
+      return {
+        allowed: false,
+        retryAfterMs: DUPLICATE_WINDOW_MS - (nowMs - prev.atMs),
+      };
+    }
+    this.lastChatByUser.set(userId, { text: normalized, atMs: nowMs });
+    return { allowed: true, retryAfterMs: 0 };
   }
 
   /**
@@ -551,11 +606,18 @@ export class SecurityGuard {
         this.actionCooldowns.delete(key);
       }
     }
+
+    for (const [userId, entry] of this.lastChatByUser.entries()) {
+      if (nowMs - entry.atMs > 60_000) {
+        this.lastChatByUser.delete(userId);
+      }
+    }
   }
 
   dispose(): void {
     clearInterval(this.sweepTimer);
     this.actionCooldowns.clear();
+    this.lastChatByUser.clear();
     this.aiRoomHits.clear();
   }
 }

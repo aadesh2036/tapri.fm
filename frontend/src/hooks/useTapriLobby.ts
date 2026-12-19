@@ -535,6 +535,28 @@ export function useTapriLobby(options: UseTapriLobbyOptions = {}) {
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
+        const currentAuth = getStoredAuthSession();
+        if (requireVerifiedLogin && !currentAuth) {
+          setAuthSession(null);
+          setMessages([]);
+          setSeats(createFallbackSeats);
+          setHasEnteredLobby(false);
+          showToast('Your session ended — please sign back in.');
+          return;
+        }
+        if (currentAuth?.role === 'verified') {
+          void fetchAuthMe().then((verified) => {
+            if (!verified) {
+              setAuthSession(null);
+              if (requireVerifiedLogin) {
+                setMessages([]);
+                setSeats(createFallbackSeats);
+                setHasEnteredLobby(false);
+                showToast('Your Tapri Pass session expired — sign in again.');
+              }
+            }
+          });
+        }
         clientRef.current?.send({
           action: 'sync_radio',
           payload: { command: 'status' },
@@ -877,6 +899,8 @@ export function useTapriLobby(options: UseTapriLobbyOptions = {}) {
     setAuthSession(null);
     setAuthError(null);
     setLobbyFatalError(null);
+    setMessages([]);
+    setSeats(createFallbackSeats);
     setHasEnteredLobby(false);
     const freshTabId = getOrCreateTabClientId();
     myClientIdRef.current = freshTabId;
@@ -968,6 +992,8 @@ export function useTapriLobby(options: UseTapriLobbyOptions = {}) {
 
   const returnToLobbyHome = useCallback(() => {
     setLobbyFatalError(null);
+    setMessages([]);
+    setSeats(createFallbackSeats);
     setHasEnteredLobby(false);
   }, []);
 

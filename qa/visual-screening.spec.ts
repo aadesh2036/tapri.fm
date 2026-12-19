@@ -378,18 +378,23 @@ test.describe('Suite B — Visual Screening, Component Crops & Animation Livenes
         path: path.join(SCREENSHOTS_DIR, '07-private-invite-lobby-1280x720.png'),
       });
 
-      // 8) 12-Track Bollywood + Lo-Fi Playlist Popover test & screenshot at 1280x720
+      // 8) 16-Track Bollywood + Lo-Fi Beats Playlist Popover test & screenshot at 1280x720
       const playlistBtn = privPage.getByTestId('radio-playlist-btn');
-      await expect(playlistBtn).toHaveText(/\/12\s*▾$/);
+      await expect(playlistBtn).toHaveText(/\/16\s*▾$/);
       await playlistBtn.click();
       const playlistMenu = privPage.getByRole('menu', { name: '108.3 FM Playlist' });
       await expect(playlistMenu).toBeVisible();
-      await expect(playlistMenu.getByRole('menuitem')).toHaveCount(12);
+      await expect(playlistMenu.getByRole('menuitem')).toHaveCount(16);
       await privPage.screenshot({
         path: path.join(SCREENSHOTS_DIR, '10-playlist-menu-1280x720.png'),
       });
       await playlistMenu.getByRole('menuitem', { name: /Gaata Rahe Mera Dil/i }).click();
       await expect(privPage.getByText('Gaata Rahe Mera Dil')).toBeVisible();
+      const maybePlayBtn = privPage.getByRole('button', { name: 'Play 108.3 FM' });
+      if (await maybePlayBtn.isVisible().catch(() => false)) {
+        await maybePlayBtn.click();
+      }
+      await expect(privPage.getByText('LIVE', { exact: true })).toBeVisible();
       await privPage.close();
 
       // 9) Mobile Portrait Responsive Screening (390x844)

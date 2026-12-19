@@ -151,6 +151,10 @@ export class MemoryTapriRepo implements ITapriRepo {
       }
     }
 
+    if (this.connections.size === 0) {
+      await this.clearMessages();
+    }
+
     const seats = this.toSeatArray();
     return {
       freedSeat,
@@ -330,6 +334,33 @@ export class MemoryTapriRepo implements ITapriRepo {
     await this.ensureInitialized();
     const bounded = Math.max(1, Math.min(limit, MAX_CHAT_MESSAGES));
     return this.messages.slice(-bounded).map((item) => ({ ...item.message }));
+  }
+
+  async clearMessages(): Promise<void> {
+    await this.ensureInitialized();
+    this.messages = [];
+    const nowMs = Date.now();
+    for (const seatId of SEAT_IDS) {
+      const item = this.seats.get(seatId);
+      if (item && (item.lastBubbleText !== undefined || item.lastBubbleAtMs !== undefined)) {
+        delete item.lastBubbleText;
+        delete item.lastBubbleAtMs;
+        item.updatedAtMs = nowMs;
+      }
+    }
+  }
+
+  async reconcileOnBoot(): Promise<void> {
+    await this.ensureInitialized();
+    this.connections.clear();
+    const nowMs = Date.now();
+    for (const seatId of SEAT_IDS) {
+      const item = this.seats.get(seatId);
+      if (item && item.isOccupied) {
+        this.seats.set(seatId, this.toSeatItem(createEmptySeat(seatId), nowMs));
+      }
+    }
+    this.messages = [];
   }
 
   async getCounts(): Promise<RoomCounts> {

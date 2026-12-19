@@ -462,6 +462,7 @@ export interface WsTicketInput {
   nickname: string;
   role: AuthRole;
   ip: string;
+  sessionExpiresAtMs?: number;
   stallHint?: string;
   modeHint?: WsModeHint;
 }

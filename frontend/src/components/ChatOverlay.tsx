@@ -175,11 +175,17 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
       {showGuidelines && (
         <div
           data-testid="chat-guidelines-banner"
-          className="shrink-0 rounded-xl bg-[#101824]/90 border border-outline/35 px-3 py-2 font-modern text-[11px] leading-snug text-muted-gold"
+          className="shrink-0 rounded-2xl bg-[#101824]/95 border border-outline/45 px-3 py-2.5 font-modern text-[11px] leading-snug text-muted-gold flex flex-col gap-1"
         >
-          <span className="text-primary font-semibold">Tapri Etiquette:</span>{' '}
-          Be warm &amp; respectful • No spam links or abuse • Tag{' '}
-          <span className="text-on-surface font-medium">@bhaiya</span> to talk to AI Bhaiya.
+          <p className="text-primary font-semibold uppercase tracking-wider text-[10px]">
+            Kadak Adda Chat Rules
+          </p>
+          <ul className="list-disc pl-4 space-y-0.5 text-[10.5px]">
+            <li>Respectful 2 AM adda — no abuse, slurs, or harassment.</li>
+            <li>No links, invites, promo domains, or phone/email leaks.</li>
+            <li>No repeat flooding, char spam, or ALL CAPS shouting (240 max).</li>
+            <li>Tag <span className="text-on-surface font-medium">@bhaiya</span> to talk to AI Bhaiya in your language.</li>
+          </ul>
         </div>
       )}
 
@@ -191,6 +197,11 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
           className="flex-1 min-h-0 overflow-y-auto modern-scroll pr-1 flex flex-col"
         >
           <div className="mt-auto flex flex-col gap-gutter-sm pb-1">
+            {messages.length === 0 && !isBhaiyaTyping && (
+              <p className="font-modern text-[11px] text-muted-gold/75 italic px-2 py-1">
+                Counter is quiet tonight — say hi or tag @bhaiya in any language.
+              </p>
+            )}
             {messages.map((msg) => (
               <ChatMessageCard
                 key={msg.id}
@@ -254,6 +265,17 @@ export const ChatOverlay: React.FC<ChatOverlayProps> = ({
             Send
           </button>
         </form>
+        {draft.length >= 180 && (
+          <div className="flex justify-end px-1 -mt-1">
+            <span
+              className={`font-body text-[10px] tabular-nums ${
+                draft.length >= 230 ? 'text-[#E85D4A]' : 'text-muted-gold/80'
+              }`}
+            >
+              {draft.length}/240
+            </span>
+          </div>
+        )}
 
         <div className="flex items-center justify-between gap-2">
           <div ref={orderContainerRef} className="relative">

@@ -122,6 +122,7 @@ export class TapriWsClient {
   private disposed = false;
   private status: ConnectionStatus = 'connecting';
   private overrideHints: { stallHint?: string; modeHint?: string } | null = null;
+  private pageHideHandler: (() => void) | null = null;
 
   constructor(handlers: WsClientHandlers, wsUrl?: string) {
     this.clientId = readStoredClientId();
@@ -144,6 +145,7 @@ export class TapriWsClient {
     if (hints !== undefined) {
       this.overrideHints = hints;
     }
+    this.mountPageLeaveGuard();
     this.setStatus('connecting');
     void mountAuthTabGuard();
     void this.openSocket();
@@ -161,8 +163,18 @@ export class TapriWsClient {
   disconnect(): void {
     this.disposed = true;
     this.connectSeq += 1;
+    this.unmountPageLeaveGuard();
     this.clearTimers();
     if (this.socket) {
+      if (this.socket.readyState === WebSocket.OPEN) {
+        try {
+          this.socket.send(
+            JSON.stringify({ action: 'leave_lobby', payload: { clientId: this.clientId } })
+          );
+        } catch {
+          // Ignore send failure during teardown
+        }
+      }
       this.socket.onopen = null;
       this.socket.onmessage = null;
       this.socket.onerror = null;
@@ -174,6 +186,34 @@ export class TapriWsClient {
         this.socket.close(1000, 'client_disconnect');
       }
       this.socket = null;
+    }
+  }
+
+  private mountPageLeaveGuard(): void {
+    if (typeof window === 'undefined' || this.pageHideHandler) return;
+    this.pageHideHandler = () => {
+      if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+        try {
+          this.socket.send(
+            JSON.stringify({ action: 'leave_lobby', payload: { clientId: this.clientId } })
+          );
+        } catch {
+          // Ignore unload send failures
+        }
+        try {
+          this.socket.close(1000, 'page_leave');
+        } catch {
+          // Ignore unload close errors
+        }
+      }
+    };
+    window.addEventListener('pagehide', this.pageHideHandler);
+  }
+
+  private unmountPageLeaveGuard(): void {
+    if (typeof window !== 'undefined' && this.pageHideHandler) {
+      window.removeEventListener('pagehide', this.pageHideHandler);
+      this.pageHideHandler = null;
     }
   }
 

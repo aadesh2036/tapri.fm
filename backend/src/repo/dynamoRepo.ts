@@ -3,6 +3,7 @@ import {
   DynamoDBClient,
 } from '@aws-sdk/client-dynamodb';
 import {
+  BatchWriteCommand,
   DeleteCommand,
   DynamoDBDocumentClient,
   GetCommand,
@@ -248,6 +249,17 @@ export class DynamoTapriRepo implements ITapriRepo {
       }
     }
 
+    if (activeConns.length === 0) {
+      const seatItems = await this.querySeatItems();
+      const nowMs = Date.now();
+      for (const item of seatItems) {
+        if (item.isOccupied || item.lastBubbleText !== undefined) {
+          await this.putSeat(this.toSeatItem(createEmptySeat(item.seatId), nowMs));
+        }
+      }
+      await this.clearMessages();
+    }
+
     const seats = await this.getSeats();
     return {
       freedSeat,
@@ -475,6 +487,86 @@ export class DynamoTapriRepo implements ITapriRepo {
     const bounded = Math.max(1, Math.min(limit, MAX_CHAT_MESSAGES));
     const items = await this.queryMessageItems(bounded);
     return items.reverse().map((item) => ({ ...item.message }));
+  }
+
+  async clearMessages(): Promise<void> {
+    await this.ensureInitialized();
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+    do {
+      const res = await this.doc.send(
+        new QueryCommand({
+          TableName: this.tableName,
+          KeyConditionExpression: '#pk = :pk AND begins_with(#sk, :prefix)',
+          ExpressionAttributeNames: {
+            '#pk': 'PK',
+            '#sk': 'SK',
+          },
+          ExpressionAttributeValues: {
+            ':pk': this.roomPk,
+            ':prefix': 'MSG#',
+          },
+          ProjectionExpression: '#pk, #sk',
+          Limit: 100,
+          ...(exclusiveStartKey ? { ExclusiveStartKey: exclusiveStartKey } : {}),
+        })
+      );
+
+      const items = res.Items ?? [];
+      for (let i = 0; i < items.length; i += 25) {
+        const chunk = items.slice(i, i + 25);
+        await this.doc.send(
+          new BatchWriteCommand({
+            RequestItems: {
+              [this.tableName]: chunk.map((item) => ({
+                DeleteRequest: {
+                  Key: { PK: item.PK, SK: item.SK },
+                },
+              })),
+            },
+          })
+        );
+      }
+      exclusiveStartKey = res.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (exclusiveStartKey);
+
+    const seatItems = await this.querySeatItems();
+    const nowMs = Date.now();
+    for (const item of seatItems) {
+      if (item.lastBubbleText !== undefined || item.lastBubbleAtMs !== undefined) {
+        const seat = this.fromSeatItem(item);
+        delete seat.lastBubbleText;
+        delete seat.lastBubbleAtMs;
+        await this.putSeat(this.toSeatItem(seat, nowMs));
+      }
+    }
+  }
+
+  async reconcileOnBoot(): Promise<void> {
+    await this.ensureInitialized();
+    const staleConns = await this.queryActiveConnections();
+    for (let i = 0; i < staleConns.length; i += 25) {
+      const chunk = staleConns.slice(i, i + 25);
+      await this.doc.send(
+        new BatchWriteCommand({
+          RequestItems: {
+            [this.tableName]: chunk.map((conn) => ({
+              DeleteRequest: {
+                Key: { PK: conn.PK, SK: conn.SK },
+              },
+            })),
+          },
+        })
+      );
+    }
+
+    const seatItems = await this.querySeatItems();
+    const nowMs = Date.now();
+    for (const item of seatItems) {
+      if (item.isOccupied || item.lastBubbleText !== undefined) {
+        await this.putSeat(this.toSeatItem(createEmptySeat(item.seatId), nowMs));
+      }
+    }
+    await this.clearMessages();
   }
 
   async getCounts(): Promise<RoomCounts> {

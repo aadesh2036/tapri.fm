@@ -376,7 +376,7 @@ async function testWsSecurityAndRateLimits(): Promise<void> {
 
     // send_message ignores spoofed name & clientId + strips control chars + clamps 240
     const markChat = c1.mark();
-    const longMsg = `${'x'.repeat(260)}\x07\x00`;
+    const longMsg = `${'chaitime12'.repeat(26)}\x07\x00`;
     c1.send({
       action: 'send_message',
       payload: { clientId: 'spoof-id', name: 'FakeAdmin', text: longMsg },

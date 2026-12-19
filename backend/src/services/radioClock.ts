@@ -14,17 +14,14 @@ export class RadioClockService {
 
   constructor(initialState?: Partial<RadioSyncState>) {
     const nowMs = Date.now();
-    this.tracks =
-      initialState?.tracks && initialState.tracks.length > 0
-        ? initialState.tracks.map((track) => ({ ...track }))
-        : DEFAULT_TRACKS.map((track) => ({ ...track }));
+    // Always serve canonical DEFAULT_TRACKS so upgraded playlists replace stale DB track lists cleanly.
+    this.tracks = DEFAULT_TRACKS.map((track) => ({ ...track }));
 
     this.roomEpochMs = initialState?.roomEpochMs ?? nowMs;
     this.trackIndex =
       typeof initialState?.trackIndex === 'number' &&
-      initialState.trackIndex >= 0 &&
-      initialState.trackIndex < this.tracks.length
-        ? initialState.trackIndex
+      initialState.trackIndex >= 0
+        ? initialState.trackIndex % this.tracks.length
         : 0;
     this.trackStartedAtMs = initialState?.trackStartedAtMs ?? nowMs;
     this.isPlaying = initialState?.isPlaying ?? true;
@@ -32,13 +29,11 @@ export class RadioClockService {
   }
 
   hydrate(state: RadioSyncState): void {
-    if (state.tracks.length > 0) {
-      this.tracks = state.tracks.map((track) => ({ ...track }));
-    }
+    this.tracks = DEFAULT_TRACKS.map((track) => ({ ...track }));
     this.roomEpochMs = state.roomEpochMs;
     this.trackIndex =
-      state.trackIndex >= 0 && state.trackIndex < this.tracks.length
-        ? state.trackIndex
+      state.trackIndex >= 0
+        ? state.trackIndex % this.tracks.length
         : 0;
     this.trackStartedAtMs = state.trackStartedAtMs;
     this.isPlaying = state.isPlaying;

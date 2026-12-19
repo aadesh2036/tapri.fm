@@ -505,8 +505,8 @@ async function runVerification(): Promise<void> {
     ]);
     console.log('      PASS: Both clients saw DOG_EVENT and Sheru pet chat message');
 
-    // 6.8) Selecting a song from the 8-track playlist syncs across all clients
-    console.log('[6.8/7] Testing sync_radio select across 8-track playlist...');
+    // 6.8) Selecting a song from the 16-track playlist syncs across all clients
+    console.log('[6.8/7] Testing sync_radio select across 16-track playlist...');
     const markRadioA = clientA.mark();
     const markRadioB = clientB.mark();
     clientA.send({
@@ -528,9 +528,36 @@ async function runVerification(): Promise<void> {
         { fromIndex: markRadioB, label: 'ClientB receives synced track 5' }
       ),
     ]);
-    assert.equal(radioA.payload.tracks.length, 12);
+    assert.equal(radioA.payload.tracks.length, 16);
     assert.equal(radioB.payload.trackId, 'track-6');
-    console.log('      PASS: Both clients synced to track #6 across 12-song playlist');
+    console.log('      PASS: Both clients synced to track #6 across 16-song playlist');
+
+    // 6.9) Multilingual @bhaiya + chat rules restrictions
+    console.log('[6.9/7] Testing multilingual @bhaiya and chat restrictions...');
+    const markMultiA = clientA.mark();
+    clientA.send({
+      action: 'send_message',
+      payload: { text: '@bhaiya Hola! Como estas?' },
+    });
+    const multiReply = await clientA.waitFor(
+      (e): e is Extract<ServerEvent, { type: 'CHAT_MESSAGE' }> =>
+        e.type === 'CHAT_MESSAGE' && e.payload.message.senderType === 'bhaiya',
+      { fromIndex: markMultiA, timeoutMs: 4000, label: 'Bhaiya replies in Spanish' }
+    );
+    assert.match(multiReply.payload.message.text, /Hola|taza|jengibre/i);
+
+    const markCapsA = clientA.mark();
+    clientA.send({
+      action: 'send_message',
+      payload: { text: 'STOP SHOUTING IN ALL CAPS RIGHT NOW PLEASE' },
+    });
+    const capsErr = await clientA.waitFor(
+      (e): e is Extract<ServerEvent, { type: 'ERROR' }> =>
+        e.type === 'ERROR' && e.payload.code === 'CHAT_RESTRICTED',
+      { fromIndex: markCapsA, label: 'Server rejects ALL CAPS message' }
+    );
+    assert.equal(capsErr.payload.code, 'CHAT_RESTRICTED');
+    console.log('      PASS: Multilingual @bhaiya + chat restrictions enforced');
 
     // 7) ClientB disconnects -> ClientA receives SEAT_UPDATED freeing Seat 2 and decrementing onlineCount
     console.log('[7/7] Testing ClientB disconnect frees Seat 2 and decrements onlineCount...');
@@ -553,6 +580,23 @@ async function runVerification(): Promise<void> {
     console.log(
       `      PASS: Seat 2 freed on disconnect (onlineCount ${onlineBeforeDisconnect} -> ${disconnectUpdate.payload.onlineCount})`
     );
+
+    // 7.5) When last user leaves lobby, all room messages are deleted cleanly
+    console.log('[7.5/7] Verifying empty lobby wipes all chat messages...');
+    await clientA.close();
+    clientA = null;
+    await delay(120);
+    const snapRes = await fetch(`${toHttpBase(wsBase)}/snapshot?stallId=stall-01`);
+    assert.equal(snapRes.status, 200);
+    const snapAfterEmpty = (await snapRes.json()) as {
+      onlineCount: number;
+      seatedHumanCount: number;
+      messages: unknown[];
+    };
+    assert.equal(snapAfterEmpty.onlineCount, 0);
+    assert.equal(snapAfterEmpty.seatedHumanCount, 0);
+    assert.equal(snapAfterEmpty.messages.length, 0);
+    console.log('      PASS: Empty lobby deleted all persisted chat messages cleanly');
     console.log('ALL 7 E2E LOBBY ASSERTIONS PASSED!');
   } finally {
     await clientB?.close().catch(() => undefined);

@@ -35,6 +35,17 @@ export async function handleSendMessage(
     return;
   }
 
+  const dupCheck = deps.guard.checkDuplicateMessage(session.userId, textCheck.text);
+  if (!dupCheck.allowed) {
+    await sendError(
+      deps,
+      connectionId,
+      'CHAT_RESTRICTED',
+      'Duplicate message blocked — please avoid copy-paste spam.'
+    );
+    return;
+  }
+
   const isBhaiyaMention = room.bhaiya.shouldRespondToMessage(textCheck.text);
   if (isBhaiyaMention) {
     const lobbyUserCount = Math.max(1, room.seatedHumanCount || room.connections.size || 1);

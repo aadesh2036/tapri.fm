@@ -17,8 +17,15 @@ export async function routeAction(
   rawBody: string | ClientAction,
   deps: HandlerDeps
 ): Promise<void> {
-  if (!deps.getSession(connectionId)) {
+  const session = deps.getSession(connectionId);
+  if (!session) {
     await sendError(deps, connectionId, 'UNAUTHORIZED', 'Active session required.');
+    return;
+  }
+
+  if (session.sessionExpiresAtMs !== undefined && Date.now() >= session.sessionExpiresAtMs) {
+    await sendError(deps, connectionId, 'SESSION_EXPIRED', 'Your session has expired — please rejoin.');
+    await deps.disconnectConnection(connectionId);
     return;
   }
 
@@ -105,6 +112,10 @@ export async function routeAction(
 
     case 'request_stall_transfer':
       await deps.transferSoloToOpenStall(connectionId);
+      return;
+
+    case 'leave_lobby':
+      await deps.disconnectConnection(connectionId);
       return;
 
     case 'ping':

@@ -69,6 +69,7 @@ export interface ConnectionSession {
   mode: LobbyMode;
   ip: string;
   connectedAtMs: number;
+  sessionExpiresAtMs?: number;
 }
 
 export interface ManagedRoom {
@@ -334,6 +335,7 @@ export class StallManager {
     nickname: string;
     role: AuthRole;
     ip: string;
+    sessionExpiresAtMs?: number;
     stallHint?: string;
     modeHint?: WsModeHint;
   }): Promise<AllocateResult> {
@@ -463,6 +465,9 @@ export class StallManager {
         mode: targetRoom.mode,
         ip: params.ip,
         connectedAtMs: Date.now(),
+        ...(params.sessionExpiresAtMs !== undefined
+          ? { sessionExpiresAtMs: params.sessionExpiresAtMs }
+          : {}),
       };
       this.sessions.set(params.connectionId, session);
 
@@ -602,12 +607,17 @@ export class StallManager {
 
     if (room.mode === 'SOLO_COUNTER') {
       if (room.connections.size === 0) {
+        await room.repo.clearMessages();
         room.bhaiya.dispose();
         this.soloCounters.delete(room.stallId);
       }
     } else {
-      if (room.connections.size === 0 && room.stallId !== DEFAULT_ROOM_ID) {
-        room.emptySinceMs = Date.now();
+      if (room.connections.size === 0) {
+        await room.repo.clearMessages();
+        room.seatedHumanCount = 0;
+        if (room.stallId !== DEFAULT_ROOM_ID) {
+          room.emptySinceMs = Date.now();
+        }
       }
 
       await this.broadcastToRoom(room, {
@@ -623,6 +633,26 @@ export class StallManager {
     }
 
     await this.broadcastLobbyStatsToSoloUsers();
+  }
+
+  isSessionActiveAndValid(connectionId: string, nowMs: number = Date.now()): boolean {
+    const session = this.sessions.get(connectionId);
+    if (!session) return false;
+    if (session.sessionExpiresAtMs !== undefined && nowMs >= session.sessionExpiresAtMs) {
+      return false;
+    }
+    const room = this.getRoomForConnection(connectionId);
+    return Boolean(room && room.connections.has(connectionId));
+  }
+
+  getExpiredSessionConnectionIds(nowMs: number = Date.now()): string[] {
+    const expired: string[] = [];
+    for (const [connId, session] of this.sessions.entries()) {
+      if (session.sessionExpiresAtMs !== undefined && nowMs >= session.sessionExpiresAtMs) {
+        expired.push(connId);
+      }
+    }
+    return expired;
   }
 
   async broadcastLobbyStatsToSoloUsers(): Promise<void> {
@@ -774,6 +804,7 @@ export class StallManager {
   private async createStall(stallId: string): Promise<ManagedRoom> {
     const repo = createTapriRepo({ roomId: stallId, initialMode: 'stall' });
     await repo.ensureInitialized();
+    await repo.reconcileOnBoot();
     const persistedRadio = await repo.getRadioState();
     const radio = new RadioClockService(persistedRadio ?? undefined);
     const counts = await repo.getCounts();
@@ -810,6 +841,7 @@ export class StallManager {
       inviteCode,
     });
     await repo.ensureInitialized();
+    await repo.reconcileOnBoot();
     const radio = new RadioClockService();
     const counts = await repo.getCounts();
 

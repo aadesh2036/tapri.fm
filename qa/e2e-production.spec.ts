@@ -412,8 +412,43 @@ test.describe('Suite A — 5-Context Multiplayer Stall, Solo Overflow & Security
       await input.fill('Mobile chat works cleanly!');
       await page.getByRole('button', { name: 'Send', exact: true }).click();
       await expect(page.getByText('Mobile chat works cleanly!')).toBeVisible();
+
+      // Chat rule blocks spam links cleanly
+      await input.fill('Check https://spam.example.com now');
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(page.getByRole('alert')).toContainText(/Links and promo invites/i);
+
+      // Multilingual @bhaiya response works in Marathi/English/Spanish
+      await input.fill('@bhaiya Kasa aahes chaha banav!');
+      await page.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(page.locator('aside').getByText(/ukaltoya|chaha/i)).toBeVisible();
     } finally {
       await mobileCtx.close().catch(() => undefined);
+    }
+  });
+
+  test('Messages are deleted when the last user leaves the lobby', async ({ browser }) => {
+    const c1 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const c2 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    try {
+      const p1 = await c1.newPage();
+      await p1.goto(stack.webBaseUrl);
+      await enterPublicAdda(p1);
+      await p1.getByLabel('Message input').fill('Temporary midnight banter');
+      await p1.getByRole('button', { name: 'Send', exact: true }).click();
+      await expect(p1.locator('aside').getByText('Temporary midnight banter')).toBeVisible();
+
+      // Leave lobby -> disconnects WS cleanly & empties the room
+      await c1.close();
+      await p1.waitForTimeout(250).catch(() => undefined);
+
+      const p2 = await c2.newPage();
+      await p2.goto(stack.webBaseUrl);
+      await enterPublicAdda(p2);
+      await expect(p2.locator('aside').getByText('Temporary midnight banter')).toHaveCount(0);
+    } finally {
+      await c1.close().catch(() => undefined);
+      await c2.close().catch(() => undefined);
     }
   });
 });

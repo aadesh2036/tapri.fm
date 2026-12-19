@@ -291,7 +291,18 @@ export async function startTapriServer(
       stallManager.onStallTopologyChanged(stallId, seatedHumanCount),
     transferSoloToOpenStall: (connectionId) =>
       stallManager.transferSoloToOpenStall(connectionId),
-    disconnectConnection: (connectionId) => stallManager.disconnectConnection(connectionId),
+    disconnectConnection: async (connectionId) => {
+      const disconnect = disconnectHandlers.get(connectionId);
+      const socket = connections.get(connectionId);
+      if (disconnect) {
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.close(1000, 'Left lobby');
+        }
+        await disconnect();
+        return;
+      }
+      await stallManager.disconnectConnection(connectionId);
+    },
     sendToConnection,
     guard: securityGuard,
   };
@@ -596,6 +607,7 @@ export async function startTapriServer(
           nickname: claims.nickname,
           role: claims.role,
           ip: clientIp,
+          sessionExpiresAtMs: claims.exp * 1000,
           stallHint,
           modeHint,
         });
@@ -821,6 +833,7 @@ export async function startTapriServer(
         nickname: ticketRecord.nickname,
         role: ticketRecord.role,
         ip: clientIp,
+        sessionExpiresAtMs: ticketRecord.sessionExpiresAtMs,
         stallHint,
         modeHint,
       });
@@ -882,6 +895,17 @@ export async function startTapriServer(
       void (async () => {
         await readyPromise;
         if (closed || !allocated) return;
+        if (!stallManager.isSessionActiveAndValid(connectionId)) {
+          sendWsErrorAndClose(
+            ws,
+            4001,
+            'Session ended or expired',
+            'SESSION_EXPIRED',
+            'Your session has ended or expired — please reconnect.'
+          );
+          await finalizeDisconnect();
+          return;
+        }
         await routeAction(connectionId, rawDataToString(data), deps);
       })().catch((err) => {
         console.error('[WS] Message error:', err);
@@ -897,6 +921,25 @@ export async function startTapriServer(
 
   const heartbeatInterval = setInterval(() => {
     const nowMs = Date.now();
+    for (const expiredConnId of stallManager.getExpiredSessionConnectionIds(nowMs)) {
+      const socket = connections.get(expiredConnId);
+      if (socket && socket.readyState === WebSocket.OPEN) {
+        sendWsErrorAndClose(
+          socket,
+          4001,
+          'Session expired',
+          'SESSION_EXPIRED',
+          'Your 6-hour session expired — sign in again to continue.'
+        );
+      }
+      const disconnect = disconnectHandlers.get(expiredConnId);
+      if (disconnect) {
+        void disconnect().catch((err) => {
+          console.error('[WS] Expired session cleanup error:', err);
+        });
+      }
+    }
+
     for (const [connId, socket] of connections.entries()) {
       const lastPong = lastPongAtMs.get(connId) ?? 0;
       if (nowMs - lastPong > staleConnectionMs || socket.readyState === WebSocket.CLOSED) {

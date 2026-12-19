@@ -114,7 +114,7 @@ export function useSyncedRadio(options: UseSyncedRadioOptions = {}) {
     let cancelled = false;
     const manifestUrl = joinMediaUrl(mediaBaseUrl, 'manifest.json');
 
-    fetch(manifestUrl)
+    fetch(manifestUrl, { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) return null;
         const ct = res.headers.get('content-type') || '';
@@ -242,6 +242,7 @@ export function useSyncedRadio(options: UseSyncedRadioOptions = {}) {
     };
     const handleMainPlaying = () => {
       setIsTrackLoading(false);
+      setMusicUseSynth(false);
     };
     const handleKettleError = () => {
       if (kettle.src) {
@@ -349,6 +350,9 @@ export function useSyncedRadio(options: UseSyncedRadioOptions = {}) {
       if (isPlayingRef.current && main.paused) {
         main.play().catch((err: unknown) => {
           const name = err instanceof Error ? err.name : '';
+          if (name === 'AbortError') {
+            return;
+          }
           if (name === 'NotAllowedError') {
             setIsPlaying(false);
             setNeedsUserGesture(true);
@@ -446,6 +450,9 @@ export function useSyncedRadio(options: UseSyncedRadioOptions = {}) {
         if (isPlayingRef.current) {
           main.play().catch((err: unknown) => {
             const name = err instanceof Error ? err.name : '';
+            if (name === 'AbortError') {
+              return;
+            }
             if (name === 'NotAllowedError') {
               setIsPlaying(false);
               setNeedsUserGesture(true);
@@ -546,6 +553,9 @@ export function useSyncedRadio(options: UseSyncedRadioOptions = {}) {
         }
         main.play().catch((err: unknown) => {
           const name = err instanceof Error ? err.name : '';
+          if (name === 'AbortError') {
+            return;
+          }
           if (name === 'NotAllowedError') {
             setIsPlaying(false);
             setNeedsUserGesture(true);
