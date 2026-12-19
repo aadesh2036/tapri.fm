@@ -43,6 +43,7 @@ export const BHAIYA_SYSTEM_PROMPT = [
 export interface BhaiyaAgentDeps {
   repo: ITapriRepo;
   broadcast: (event: ServerEvent, excludeConnectionId?: string) => Promise<void> | void;
+  hasActiveUsers?: () => boolean;
   bedrockClient?: BedrockRuntimeClient;
   bedrockTimeoutMs?: number;
   securityGuard?: SecurityGuard;
@@ -73,6 +74,7 @@ function clampBhaiyaOutput(raw: string): string {
 export class BhaiyaAgent {
   private readonly repo: ITapriRepo;
   private readonly broadcast: BhaiyaAgentDeps['broadcast'];
+  private readonly hasActiveUsers: () => boolean;
   private readonly aiProvider: AiProvider;
   private readonly modelId: string;
   private readonly bedrockTimeoutMs: number;
@@ -85,11 +87,13 @@ export class BhaiyaAgent {
   private activeAbortController: AbortController | null = null;
   private bedrockInFlight = false;
   private replyQueue: Promise<void> = Promise.resolve();
+  private roomEpoch = 0;
   private disposed = false;
 
   constructor(deps: BhaiyaAgentDeps) {
     this.repo = deps.repo;
     this.broadcast = deps.broadcast;
+    this.hasActiveUsers = deps.hasActiveUsers ?? (() => true);
     this.bedrockClient = deps.bedrockClient ?? null;
     this.bedrockTimeoutMs = deps.bedrockTimeoutMs ?? BEDROCK_TIMEOUT_MS;
     this.securityGuard = deps.securityGuard;
@@ -158,9 +162,8 @@ export class BhaiyaAgent {
     // Bhaiya only speaks when explicitly tagged with @bhaiya.
   }
 
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
+  cancelPendingReplies(): void {
+    this.roomEpoch += 1;
     this.clearIdleTimer();
 
     for (const [timer, cancelResolve] of this.activeDelayTimers.entries()) {
@@ -170,10 +173,16 @@ export class BhaiyaAgent {
     this.activeDelayTimers.clear();
 
     if (this.activeAbortController) {
-      this.activeAbortController.abort(new Error('BhaiyaAgent disposed'));
+      this.activeAbortController.abort(new Error('Room emptied'));
       this.activeAbortController = null;
     }
     this.isTyping = false;
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.cancelPendingReplies();
   }
 
   private delay(ms: number): Promise<void> {
@@ -199,8 +208,9 @@ export class BhaiyaAgent {
 
   private enqueueReply(context: TriggerContext): void {
     if (this.disposed) return;
+    const capturedEpoch = this.roomEpoch;
     this.replyQueue = this.replyQueue
-      .then(() => this.emitReply(context))
+      .then(() => this.emitReply(context, capturedEpoch))
       .catch((err) => {
         if (!this.disposed) {
           console.error('[Bhaiya] Failed to emit reply:', err);
@@ -208,8 +218,8 @@ export class BhaiyaAgent {
       });
   }
 
-  private async emitReply(context: TriggerContext): Promise<void> {
-    if (this.disposed) return;
+  private async emitReply(context: TriggerContext, capturedEpoch: number): Promise<void> {
+    if (this.disposed || capturedEpoch !== this.roomEpoch || !this.hasActiveUsers()) return;
 
     this.isTyping = true;
     await this.broadcast({
@@ -226,11 +236,16 @@ export class BhaiyaAgent {
       // Ensure natural typing cadence (600–950ms) even if Bedrock responds ultra fast.
       const elapsedMs = Date.now() - startedMs;
       const targetWaitMs = this.aiProvider === 'mock' ? randomTypingDelayMs() : 620;
-      if (elapsedMs < targetWaitMs && !this.disposed) {
+      if (
+        elapsedMs < targetWaitMs &&
+        !this.disposed &&
+        capturedEpoch === this.roomEpoch &&
+        this.hasActiveUsers()
+      ) {
         await this.delay(targetWaitMs - elapsedMs);
       }
 
-      if (this.disposed) return;
+      if (this.disposed || capturedEpoch !== this.roomEpoch || !this.hasActiveUsers()) return;
 
       const createdAtMs = Date.now();
       const message: ChatMessage = {
@@ -243,7 +258,12 @@ export class BhaiyaAgent {
       };
 
       await this.repo.appendMessage(message);
-      if (this.disposed) return;
+      if (this.disposed || capturedEpoch !== this.roomEpoch || !this.hasActiveUsers()) {
+        if (!this.hasActiveUsers()) {
+          await this.repo.clearMessages().catch(() => {});
+        }
+        return;
+      }
 
       await this.broadcast({
         type: 'CHAT_MESSAGE',

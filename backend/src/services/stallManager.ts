@@ -601,6 +601,9 @@ export class StallManager {
     }
 
     room.connections.delete(connectionId);
+    if (room.connections.size === 0) {
+      room.bhaiya.cancelPendingReplies();
+    }
     const result = await room.repo.unregisterConnection(connectionId);
     room.seatedHumanCount = result.seatedHumanCount;
     room.bhaiya.onSeatCountChanged(result.seatedHumanCount);
@@ -824,6 +827,7 @@ export class StallManager {
     room.bhaiya = new BhaiyaAgent({
       repo,
       securityGuard: this.securityGuard,
+      hasActiveUsers: () => room.connections.size > 0,
       broadcast: (event, excludeConnectionId) =>
         this.broadcastToRoom(room, event, excludeConnectionId),
     });
@@ -863,6 +867,7 @@ export class StallManager {
     room.bhaiya = new BhaiyaAgent({
       repo,
       securityGuard: this.securityGuard,
+      hasActiveUsers: () => room.connections.size > 0,
       broadcast: (event, excludeConnectionId) =>
         this.broadcastToRoom(room, event, excludeConnectionId),
     });
@@ -910,6 +915,7 @@ export class StallManager {
     room.bhaiya = new BhaiyaAgent({
       repo,
       securityGuard: this.securityGuard,
+      hasActiveUsers: () => room.connections.size > 0,
       broadcast: (event, excludeConnectionId) =>
         this.broadcastToRoom(room, event, excludeConnectionId),
     });

@@ -3,7 +3,6 @@ import {
   DynamoDBClient,
 } from '@aws-sdk/client-dynamodb';
 import {
-  BatchWriteCommand,
   DeleteCommand,
   DynamoDBDocumentClient,
   GetCommand,
@@ -514,16 +513,15 @@ export class DynamoTapriRepo implements ITapriRepo {
       const items = res.Items ?? [];
       for (let i = 0; i < items.length; i += 25) {
         const chunk = items.slice(i, i + 25);
-        await this.doc.send(
-          new BatchWriteCommand({
-            RequestItems: {
-              [this.tableName]: chunk.map((item) => ({
-                DeleteRequest: {
-                  Key: { PK: item.PK, SK: item.SK },
-                },
-              })),
-            },
-          })
+        await Promise.all(
+          chunk.map((item) =>
+            this.doc.send(
+              new DeleteCommand({
+                TableName: this.tableName,
+                Key: { PK: item.PK, SK: item.SK },
+              })
+            )
+          )
         );
       }
       exclusiveStartKey = res.LastEvaluatedKey as Record<string, unknown> | undefined;
@@ -546,16 +544,15 @@ export class DynamoTapriRepo implements ITapriRepo {
     const staleConns = await this.queryActiveConnections();
     for (let i = 0; i < staleConns.length; i += 25) {
       const chunk = staleConns.slice(i, i + 25);
-      await this.doc.send(
-        new BatchWriteCommand({
-          RequestItems: {
-            [this.tableName]: chunk.map((conn) => ({
-              DeleteRequest: {
-                Key: { PK: conn.PK, SK: conn.SK },
-              },
-            })),
-          },
-        })
+      await Promise.all(
+        chunk.map((conn) =>
+          this.doc.send(
+            new DeleteCommand({
+              TableName: this.tableName,
+              Key: { PK: conn.PK, SK: conn.SK },
+            })
+          )
+        )
       );
     }
 
