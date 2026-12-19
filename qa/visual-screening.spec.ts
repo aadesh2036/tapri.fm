@@ -388,8 +388,8 @@ test.describe('Suite B — Visual Screening, Component Crops & Animation Livenes
       await privPage.screenshot({
         path: path.join(SCREENSHOTS_DIR, '10-playlist-menu-1280x720.png'),
       });
-      await playlistMenu.getByRole('menuitem', { name: /Gaata Rahe Mera Dil/i }).click();
-      await expect(privPage.getByText('Gaata Rahe Mera Dil')).toBeVisible();
+      await playlistMenu.getByRole('menuitem', { name: /Candlelit at 70 BPM/i }).click();
+      await expect(privPage.getByText('Candlelit at 70 BPM')).toBeVisible();
       const maybePlayBtn = privPage.getByRole('button', { name: 'Play 108.3 FM' });
       if (await maybePlayBtn.isVisible().catch(() => false)) {
         await maybePlayBtn.click();

@@ -4,114 +4,114 @@
   "tracks": [
     {
       "id": "track-1",
-      "title": "Lag Ja Gale (Midnight Boom-Bap)",
-      "artist": "Kadak Tapes \u2022 Retro Bollywood Lo-Fi",
-      "durationSec": 38,
+      "title": "2 AM Debug Loop",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 118,
       "file": "tracks/track-1.mp3"
     },
     {
       "id": "track-2",
-      "title": "2 AM Full Moon Beats",
-      "artist": "NH-48 Vinyl \u2022 Chillhop",
-      "durationSec": 34,
+      "title": "Glow on the Overpass",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 160,
       "file": "tracks/track-2.mp3"
     },
     {
       "id": "track-3",
-      "title": "Dekha Ek Khwab (Raag Yaman Beat)",
-      "artist": "Retro Bollywood Strings & Drums",
-      "durationSec": 35,
+      "title": "Kettle Before Work",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 147,
       "file": "tracks/track-3.mp3"
     },
     {
       "id": "track-4",
-      "title": "Kullad Mellow Haze (108.3 FM)",
-      "artist": "Tapri Beat Collective",
-      "durationSec": 33,
+      "title": "Teacup Morning Fog",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 139,
       "file": "tracks/track-4.mp3"
     },
     {
       "id": "track-5",
-      "title": "Kya Hua Tera Wada (Lo-Fi Flip)",
-      "artist": "Bombay Cassette Drums",
-      "durationSec": 37,
+      "title": "3 AM Echoes",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 97,
       "file": "tracks/track-5.mp3"
     },
     {
       "id": "track-6",
-      "title": "Gaata Rahe Mera Dil (Vinyl Hop)",
-      "artist": "Evergreen Tapri Beats",
-      "durationSec": 31,
+      "title": "Candlelit at 70 BPM",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 122,
       "file": "tracks/track-6.mp3"
     },
     {
       "id": "track-7",
-      "title": "Winter Fog & Boom-Bap Chai",
-      "artist": "Kadak Adda \u2022 Midnight Chill",
-      "durationSec": 36,
+      "title": "Midnight Amber Room",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 145,
       "file": "tracks/track-7.mp3"
     },
     {
       "id": "track-8",
-      "title": "Awaara Hoon (Accordion Beat Flip)",
-      "artist": "Old Delhi Tape Machine",
-      "durationSec": 31,
+      "title": "Dusk Between Stoops",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 132,
       "file": "tracks/track-8.mp3"
     },
     {
       "id": "track-9",
-      "title": "Shuttle NH-48 (Highway Drums)",
-      "artist": "Midnight Expressway Lo-Fi",
-      "durationSec": 32,
+      "title": "Misty Steam Quiet Dreams",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 152,
       "file": "tracks/track-9.mp3"
     },
     {
       "id": "track-10",
-      "title": "Aaja Sanam (Moonlit Tabla Beat)",
-      "artist": "Moonlit Cinema Chill",
-      "durationSec": 39,
+      "title": "Rain Off the Neon Signs",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 118,
       "file": "tracks/track-10.mp3"
     },
     {
       "id": "track-11",
-      "title": "Chandni Chowk Rain (Deep Beats)",
-      "artist": "Yamuna Fog \u2022 Chillhop",
-      "durationSec": 33,
+      "title": "Window Seat Daydream",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 140,
       "file": "tracks/track-11.mp3"
     },
     {
       "id": "track-12",
-      "title": "Chura Liya Hai (Acoustic Drum Cut)",
-      "artist": "Retro Bollywood Acoustic Lo-Fi",
-      "durationSec": 35,
+      "title": "Temple at Dawn",
+      "artist": "OpenLo-Fi (CC0)",
+      "durationSec": 114,
       "file": "tracks/track-12.mp3"
     },
     {
       "id": "track-13",
-      "title": "Gulabi Aankhen (Tapri Groove)",
-      "artist": "Juhu Midnight Beats",
-      "durationSec": 30,
+      "title": "Lofi Chillout Hip Hop Beat",
+      "artist": "Joystock (CC-BY-NC-ND)",
+      "durationSec": 150,
       "file": "tracks/track-13.mp3"
     },
     {
       "id": "track-14",
-      "title": "Monsoon Chai & Rimshots",
-      "artist": "Bandra Marine Drive Lo-Fi",
-      "durationSec": 36,
+      "title": "LoFi Chill Hip Hop",
+      "artist": "Janevo (CC-BY-NC-ND)",
+      "durationSec": 133,
       "file": "tracks/track-14.mp3"
     },
     {
       "id": "track-15",
-      "title": "Pal Pal Dil Ke Paas (808 Dust)",
-      "artist": "Classic Tape \u2022 Late Night",
-      "durationSec": 38,
+      "title": "Chill Hip Hop Beat",
+      "artist": "Kozirsky (CC-BY-NC-ND)",
+      "durationSec": 127,
       "file": "tracks/track-15.mp3"
     },
     {
       "id": "track-16",
-      "title": "6 AM Sunrise Highway Static",
-      "artist": "NH-48 Dawn Session",
-      "durationSec": 34,
+      "title": "Calm Lo-Fi Chill Beat",
+      "artist": "SKHSOUNDS (CC-BY-NC-ND)",
+      "durationSec": 200,
       "file": "tracks/track-16.mp3"
     }
   ],
