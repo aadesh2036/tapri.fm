@@ -833,7 +833,11 @@ async function testBhaiyaPromptInjectionAndTimeout(): Promise<void> {
           return {
             output: {
               message: {
-                content: [{ text: `Garam chai ready hai! ${'x'.repeat(280)}` }],
+                content: [
+                  {
+                    text: `<thinking>checking tea kettle</thinking><patron_message><p>Bhaiya: Garam <b>chai</b> ready hai! &amp; cozy<br/></p></patron_message> ${'x'.repeat(280)}`,
+                  },
+                ],
               },
             },
           };
@@ -870,6 +874,9 @@ async function testBhaiyaPromptInjectionAndTimeout(): Promise<void> {
     );
     assert.ok(replyMsg);
     assert.ok(replyMsg.payload.message.text.length <= 220);
+    assert.ok(!/<[^>]+>/.test(replyMsg.payload.message.text), 'Bhaiya reply must strip all HTML/XML tags');
+    assert.ok(!replyMsg.payload.message.text.includes('checking tea kettle'), 'Bhaiya reply must strip thinking tags');
+    assert.ok(replyMsg.payload.message.text.startsWith('Garam chai ready hai! & cozy'));
     agent.dispose();
     assert.equal(agent.isDisposed(), true);
 
